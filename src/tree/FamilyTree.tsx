@@ -16,6 +16,7 @@ import { createFamily, type FamilyInput, type UnionRecord } from "../family";
 import type { FamilyTreeLocale } from "../locale";
 import { en } from "../locales/en";
 import { buildTree } from "./build";
+import { drawConnectors } from "./connectors";
 
 /** The props of `FamilyTree`. */
 export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecord> = {
@@ -67,6 +68,8 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
   className,
 }: FamilyTreeProps<P, U>): JSX.Element {
   const treeRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
   const nameId = useId();
   // The usable width in rem decides how many generations of ancestors fit.
   const [width, setWidth] = useState<number | null>(null);
@@ -117,6 +120,27 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     return () => observer.disconnect();
   }, []);
 
+  // Draw the lines and the generation labels after every change, and again when the tree is
+  // resized or the fonts arrive (they change the cards' sizes).
+  useBrowserLayoutEffect(() => {
+    const element = treeRef.current;
+    const svg = svgRef.current;
+    const labels = labelsRef.current;
+    if (!built || !element || !svg || !labels) return;
+    let live = true;
+    const draw = () => {
+      if (live && element.isConnected) drawConnectors(element, svg, labels, built.links, built.branching, locale);
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(element);
+    void document.fonts?.ready.then(draw);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  }, [built, locale]);
+
   // Every link to a person opens them here; modified clicks (new tabs and windows) follow the link.
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     const root = event.currentTarget;
@@ -146,6 +170,8 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
         role="region"
         aria-label={locale.treeOf(person ? show.name(person) : focus)}
       >
+        <div ref={labelsRef} className="ft-labels" aria-hidden />
+        <svg ref={svgRef} className="ft-links" aria-hidden />
         {built?.content}
       </div>
     </div>

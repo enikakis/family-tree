@@ -108,6 +108,99 @@
   position: relative;
   z-index: 1;
 }
+/* One colour for each generation of descendants: on their avatars, the lines down to them and
+   their labels. `path.gN` and the label rows are written by connectors.ts. */
+.ft-tree [data-depth="1"],
+.ft-links path.g1,
+.ft-labels > div[data-depth="1"] {
+  --ft-gen: var(--ft-gen-1);
+}
+.ft-tree [data-depth="2"],
+.ft-links path.g2,
+.ft-labels > div[data-depth="2"] {
+  --ft-gen: var(--ft-gen-2);
+}
+.ft-tree [data-depth="3"],
+.ft-links path.g3,
+.ft-labels > div[data-depth="3"] {
+  --ft-gen: var(--ft-gen-3);
+}
+.ft-tree [data-depth="4"],
+.ft-links path.g4,
+.ft-labels > div[data-depth="4"] {
+  --ft-gen: var(--ft-gen-4);
+}
+
+/* ---------- Lines and generation labels ---------- */
+
+.ft-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.ft-links path {
+  fill: none;
+  stroke: var(--ft-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ft-links path[class^="g"] {
+  stroke: color-mix(in srgb, var(--ft-gen) 75%, transparent);
+}
+.ft-links path.trunk {
+  stroke: color-mix(in srgb, var(--ft-accent) 70%, transparent);
+  stroke-width: 2;
+}
+.ft-links path.dash {
+  stroke-dasharray: 3 4;
+}
+.ft-links path.stub {
+  stroke-dasharray: 2 4;
+}
+
+/* Generation labels in the side gutter: written down the row; a label longer than a short row
+   wraps into a second line, which the gutter has room for (2 × 0.6875rem). */
+.ft-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.ft-labels > div {
+  position: absolute;
+  left: 0;
+  width: var(--ft-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ft-labels > div::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--ft-border);
+}
+.ft-labels span {
+  position: relative;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  line-height: 1;
+  text-align: center;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ft-muted-fg);
+}
+.ft-labels :where(div[data-depth]) span {
+  color: var(--ft-gen);
+}
 
 /* ---------- Avatar ---------- */
 
@@ -135,6 +228,10 @@
 }
 .ft-living {
   border-color: color-mix(in srgb, var(--ft-muted-fg) 55%, transparent);
+}
+[data-depth] .ft-avatar {
+  border-color: var(--ft-gen);
+  box-shadow: 0 0 0 1px var(--ft-gen);
 }
 a:hover .ft-avatar {
   border-color: var(--ft-accent);
@@ -772,6 +869,23 @@ a:hover .ft-avatar {
   .ft-tree {
     --ft-gutter: 8rem;
     --ft-gutter-r: 8rem;
+  }
+  /* Across the row, right-aligned next to the cards; long names wrap onto a second line (the
+     column fits the longest single word, "Grandchildren"). */
+  .ft-labels > div {
+    width: 7.5rem;
+    justify-content: flex-end;
+  }
+  .ft-labels > div::before {
+    display: none;
+  }
+  .ft-labels span {
+    writing-mode: horizontal-tb;
+    transform: none;
+    text-align: right;
+    line-height: 1.25;
+    padding: 0;
+    font-size: 0.75rem;
   }
   .ft-siblings {
     grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
