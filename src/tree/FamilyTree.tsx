@@ -10,23 +10,54 @@ import { drawConnectors } from "./connectors";
 import { useBrowserLayoutEffect } from "./effect";
 import { openGliding, transitionNames, useFocusRevealed, useMoveAfterOpen } from "./moving";
 
-/** The props of `FamilyTree`. */
+/**
+ * The props of `FamilyTree`.
+ *
+ * Keep `data`, `href`, `person`, `union` and `renderFocus` the same between renders: define them at
+ * module level, or make them with `useMemo` and `useCallback`. New ones on every render of your
+ * component make the tree index the family again (`data`, `person`, `union`) and redraw its cards
+ * and lines each time.
+ */
 export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecord> = {
   /** Your people, parent links and marriages, in kinship's shape. */
   data: FamilyInput<P, U>;
-  /** The id of the person in the middle. An id that is not in `data` draws an empty tree. */
+  /**
+   * The id of the person in the middle. An id that is not in `data` draws an empty tree. When it
+   * changes, the tree moves: it scrolls to the person, with their parents in view, and their name
+   * takes the focus. Not on the first drawing, so keep the same tree mounted from one person to
+   * the next.
+   */
   focus: string;
-  /** Every person is a real link to this address, so new tabs and the back button work. */
+  /**
+   * Every person is a real link to this address, so new tabs and the back button work. Keep the
+   * same function between renders: a new one redraws the tree.
+   */
   href: (id: string) => string;
-  /** Called on a plain click on a person (modified clicks follow the link); without it, links just navigate. */
+  /**
+   * Called on a plain click on a person (modified clicks follow the link); without it, links just
+   * navigate. Where the browser has view transitions and the reader has not asked for less motion,
+   * it is called inside one, a frame after the click, and the avatars glide to their new places
+   * when `focus` changes right then: set it in your own state, not through a router's transition or
+   * anything else that settles later. Whatever it returns is ignored.
+   */
   onOpen?: (id: string) => void;
   /** The tree's texts. Default: English. */
   locale?: FamilyTreeLocale;
-  /** Readers for your person shape (name, years, photo…). */
+  /**
+   * Readers for your person shape (name, years, photo…). Keep the same object between renders: a
+   * new one redraws the tree, and new readers index the family again.
+   */
   person?: PersonFields<P>;
-  /** Readers for your union shape (the wedding). */
+  /**
+   * Readers for your union shape (the wedding). Keep the same object between renders: a new one
+   * redraws the tree, and new readers index the family again.
+   */
   union?: UnionFields<U>;
-  /** Your own content in the person's card: dates and places, a life story, buttons. */
+  /**
+   * Your own content in the person's card: dates and places, a life story, buttons (the classes
+   * `ft-facts`, for a `dl`, and `ft-bio` are styled for it). Keep the same function between
+   * renders: a new one redraws the tree.
+   */
   renderFocus?: (person: P) => ReactNode;
   /** `lang` on names, when they are in another language than the texts. */
   nameLang?: string;

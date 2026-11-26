@@ -248,8 +248,9 @@ a:hover .ft-avatar {
   color: var(--ft-accent);
 }
 
-/* Moving to another person: the avatars glide to their new places. Only this tree's transitions
-   carry the `ft-person` class, so the app's own keep their timing. */
+/* Moving to another person: the avatars glide to their new places. The package sets their
+   view-transition names and the `ft-person` class inline, so they glide with this timing in any
+   view transition on the page, the app's own too; the app's other elements keep their timing. */
 ::view-transition-group(*.ft-person) {
   animation-duration: 0.5s;
   animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -325,8 +326,9 @@ a:hover .ft-avatar {
   font-size: 0.875rem;
   margin-bottom: 0.375rem;
 }
-/* A name longer than its card breaks with a hyphen at a syllable; only a word with none breaks anywhere.
-   Names are Greek on both sites, so they carry lang="el": the English page would not hyphenate them. */
+/* A name longer than its card breaks with a hyphen at a syllable, by the rules of its language: the
+   `nameLang` prop, or else the texts' language. Only a word the browser cannot hyphenate (no
+   dictionary for that language, or no syllable to break at) breaks anywhere. */
 .ft-given,
 .ft-surname,
 .ft-nick {
