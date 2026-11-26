@@ -12,5 +12,14 @@
         "noNonNullAssertion": "off"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      // The stylesheet keeps the site's order, grouped by part of the tree, so a more specific rule
+      // of one part can come before a less specific rule of another. The cascade is tested in the
+      // browser; sorting the rules by specificity would scatter each part.
+      "includes": ["src/style.css"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    }
+  ]
 }
