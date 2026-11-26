@@ -61,20 +61,21 @@ const YEAR_DASH = "⁠–⁠";
 /** Reads one field off an object, without trusting its type. */
 const field = (source: object, key: string): unknown => (source as Record<string, unknown>)[key];
 
-/** A string field, only when it is not empty. */
-const text = (source: object, key: string): string | undefined => {
-  const value = field(source, key);
-  return typeof value === "string" && value !== "" ? value : undefined;
-};
+/**
+ * A string without the spaces around it, only when something is left: a name of spaces counts as
+ * missing, so the fallbacks apply and no link reads blank.
+ */
+const nonEmpty = (value: unknown): string | undefined =>
+  typeof value === "string" ? value.trim() || undefined : undefined;
+
+/** A string field, as `nonEmpty` keeps it. */
+const text = (source: object, key: string): string | undefined => nonEmpty(field(source, key));
 
 /** A number field, only when it is finite. */
 const year = (source: object, key: string): number | undefined => {
   const value = field(source, key);
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 };
-
-/** A reader's result, only when it is a non-empty string. */
-const nonEmpty = (value: string | undefined): string | undefined => (value ? value : undefined);
 
 /**
  * Builds the readers the tree uses. By default they read the fields `name`, `given`, `surname`,

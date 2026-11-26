@@ -24,6 +24,21 @@ describe("names", () => {
     expect(display.name(person({ name: 5, given: null }))).toBe("p1");
   });
 
+  it("counts a name of spaces as missing, so a link never reads blank", () => {
+    expect(display.name(person({ name: "  ", given: " ", surname: "\t" }))).toBe("p1");
+    expect(display.name(person({ name: " ", given: "Νίκος", surname: "  " }))).toBe("Νίκος");
+    expect(display.given(person({ given: "  ", name: "Νίκος Παπαδόπουλος" }))).toBe("Νίκος Παπαδόπουλος");
+    expect(display.surname(person({ surname: "  " }))).toBe("");
+    expect(display.initials(person({ given: " ", surname: " " }))).toBe("P");
+    const own = createDisplay<Person, UnionRecord>(el, { name: () => " ", given: () => "  " });
+    expect(own.name(person({ given: "Νίκος" }))).toBe("p1");
+  });
+
+  it("trims the spaces around names", () => {
+    expect(display.name(person({ given: " Νίκος ", surname: "Παπαδόπουλος " }))).toBe("Νίκος Παπαδόπουλος");
+    expect(display.nickname(person({ nickname: "  " }))).toBeUndefined();
+  });
+
   it("gives the given name, falling back to the full name", () => {
     expect(display.given(person({ given: "Νίκος", surname: "Παπαδόπουλος" }))).toBe("Νίκος");
     expect(display.given(person({ name: "Νίκος Παπαδόπουλος" }))).toBe("Νίκος Παπαδόπουλος");
