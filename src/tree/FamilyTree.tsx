@@ -139,7 +139,9 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     draw();
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(draw) : undefined;
     observer?.observe(element);
-    void document.fonts?.ready.then(draw);
+    // Once more when the fonts arrive, unless they are all in (drawing has laid the tree out, so
+    // any font it needs has started loading by now).
+    if (document.fonts && document.fonts.status !== "loaded") void document.fonts.ready.then(draw);
     return () => {
       live = false;
       observer?.disconnect();

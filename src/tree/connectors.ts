@@ -24,7 +24,10 @@ export function drawConnectors(
 ) {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const origin = tree.getBoundingClientRect();
-  const find = (dataKey: string) => tree.querySelector<HTMLElement>(`[data-k="${dataKey}"]`);
+  // Every card a line can end at, by its key: one pass over the tree, not a search for each line.
+  const keyed = new Map<string, HTMLElement>();
+  for (const element of tree.querySelectorAll<HTMLElement>("[data-k]")) keyed.set(element.dataset.k!, element);
+  const find = (dataKey: string) => keyed.get(dataKey);
   const box = (element: Element) => {
     const r = element.getBoundingClientRect();
     return {
