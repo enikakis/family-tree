@@ -1,6 +1,8 @@
 import type { Sex } from "@enikakis99/kinship";
 import type { FamilyTreeLocale } from "../locale";
 
+export type { FamilyTreeLocale };
+
 /**
  * A given name with the Greek article, as after «με»: «τον Παύλο», «τη Μαρία», «την Άννα».
  * A name of unknown sex is kept as it is.

@@ -1,5 +1,7 @@
 import type { FamilyTreeLocale } from "../locale";
 
+export type { FamilyTreeLocale };
+
 /** 2nd, 3rd, 4th, 11th… */
 const nth = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 

@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "description": "One person's family as a tree you scroll, not pan: a React component that fits the width and works on phones and with screen readers.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "license": "MIT",
   "author": "enikakis",
   "repository": {
@@ -24,10 +26,23 @@
     "gedcom",
     "kinship"
   ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
   "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
     "./layout": {
       "import": {
         "types": "./dist/layout.d.ts",
@@ -38,12 +53,39 @@
         "default": "./dist/layout.cjs"
       }
     },
+    "./locales/el": {
+      "import": {
+        "types": "./dist/locales/el.d.ts",
+        "default": "./dist/locales/el.js"
+      },
+      "require": {
+        "types": "./dist/locales/el.d.cts",
+        "default": "./dist/locales/el.cjs"
+      }
+    },
+    "./locales/en": {
+      "import": {
+        "types": "./dist/locales/en.d.ts",
+        "default": "./dist/locales/en.js"
+      },
+      "require": {
+        "types": "./dist/locales/en.d.cts",
+        "default": "./dist/locales/en.cjs"
+      }
+    },
+    "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {
       "layout": [
         "./dist/layout.d.ts"
+      ],
+      "locales/el": [
+        "./dist/locales/el.d.ts"
+      ],
+      "locales/en": [
+        "./dist/locales/en.d.ts"
       ]
     }
   },
@@ -54,10 +96,10 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "build": "tsup",
-    "check:package": "publint && attw --pack .",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "check:package": "publint && attw --pack . --exclude-entrypoints style.css",
     "test:dist": "node scripts/smoke-dist.mjs",
-    "prepublishOnly": "npm test && npm run build && npm run check:package && npm run test:dist"
+    "prepublishOnly": "npm run test:unit && npm run build && npm run check:package && npm run test:dist"
   },
   "engines": {
     "node": ">=22.18"
@@ -68,6 +110,14 @@
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
