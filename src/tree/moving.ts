@@ -52,11 +52,12 @@ export function openGliding(onOpen: (id: string) => void, id: string): void {
 }
 
 /**
- * After the tree moves to another person: scrolls the window so their card sits a third of the
- * window (at most 15rem) below its top, with their parents in view above it, and moves keyboard
- * focus to their name, so screen readers announce it. Only after `focus` changes, once the new
- * person is drawn (`built` is the tree as built, or null): never on the first drawing, nor when
- * only the data changes.
+ * After the tree moves to another person: scrolls so their card sits a third of the window (at
+ * most 15rem) below the top, with their parents in view above it, and moves keyboard focus to
+ * their name, so screen readers announce it. Every box that scrolls the card scrolls, the app's
+ * own scroll container as well as the window. Only after `focus` changes, once the new person is
+ * drawn (`built` is the tree as built, or null): never on the first drawing, nor when only the
+ * data changes.
  */
 export function useMoveAfterOpen(treeRef: RefObject<HTMLElement | null>, focus: string, built: unknown): void {
   const shown = useRef(focus);
@@ -71,8 +72,11 @@ export function useMoveAfterOpen(treeRef: RefObject<HTMLElement | null>, focus: 
     if (!moving.current || !built || !tree || !card) return;
     moving.current = false;
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const top = card.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: Math.max(0, top - Math.min(window.innerHeight * 0.34, 15 * rem)), behavior: "instant" });
+    // The margin is the room left above the card: the browser scrolls each box no further than
+    // it can, so a card near the top of the page leaves the page at its top.
+    card.style.scrollMarginTop = `${Math.min(window.innerHeight * 0.34, 15 * rem)}px`;
+    card.scrollIntoView({ block: "start", behavior: "instant" });
+    card.style.scrollMarginTop = "";
     tree.querySelector<HTMLElement>("[data-focus-name]")?.focus({ preventScroll: true });
   }, [treeRef, focus, built]);
 }

@@ -99,6 +99,24 @@ describe("after moving to another person", () => {
     await expect.poll(() => window.scrollY).toBe(0);
   });
 
+  it("scrolls the app's own scroll container the same way, not only the window", async () => {
+    await page.viewport(1280, 700);
+    // An app whose content scrolls in a box shorter than the window, so the window cannot scroll.
+    const inScroller = (props: Props = {}) => (
+      <div data-testid="scroller" style={{ height: "600px", overflow: "auto" }}>
+        {tall(props)}
+      </div>
+    );
+    const screen = render(inScroller());
+    await expect.element(screen.getByRole("heading", { level: 2, name: "Νίκος Παπαδόπουλος" })).toBeInTheDocument();
+    screen.rerender(inScroller({ focus: "giorgis" }));
+    await expect.element(screen.getByRole("heading", { level: 2, name: "Γιώργης Παπαδόπουλος" })).toBeInTheDocument();
+    const scroller = screen.getByTestId("scroller").element();
+    const inside = () => cardTop(screen.container) - scroller.getBoundingClientRect().top;
+    await expect.poll(() => Math.abs(inside() - resting())).toBeLessThanOrEqual(1);
+    expect(scroller.scrollTop).toBeGreaterThan(0);
+  });
+
   it("moves keyboard focus to the person's name", async () => {
     const screen = render(tree());
     await expect.element(screen.getByRole("heading", { level: 2, name: "Νίκος Παπαδόπουλος" })).toBeVisible();
