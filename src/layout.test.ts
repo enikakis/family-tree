@@ -64,6 +64,11 @@ describe("pickAncestors", () => {
     expect(pickAncestors(family, "yiannis", 40)).toBeNull();
   });
 
+  it("refuses a width that is not finite", () => {
+    expect(() => pickAncestors(family, "nikos", Number.POSITIVE_INFINITY)).toThrow(RangeError);
+    expect(() => pickAncestors(family, "nikos", Number.NaN)).toThrow(RangeError);
+  });
+
   it("is null for an unknown id", () => {
     expect(pickAncestors(family, "nobody", 40)).toBeNull();
   });

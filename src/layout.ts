@@ -68,7 +68,8 @@ type Limit = {
  * - Pedigree collapse: when cousins marry, the same ancestors come back on many branches and a
  *   generation can double each time. A generation's couples share one row, so a generation with
  *   more than `limit.perRow` couples can never be drawn: it and every generation above it are cut
- *   (`limit.maxGen` drops below it). A build makes at most `perRow` couples a generation (and at most `perRow + 1` lookups).
+ *   (`limit.maxGen` drops below it). A build holds at most `perRow` couples a generation, so
+ *   its work is bounded by `perRow` times the generations.
  */
 function buildCouple<P extends Person, U extends UnionRecord>(
   family: Family<P, U>,
@@ -127,12 +128,17 @@ const depthOf = <P extends Person>(couple: AncestorCouple<P>): number =>
  * names (`width / MINI`) cannot fit in any pedigree that reaches it; the build cuts it and the
  * generations above it (see `buildCouple`), and the search starts below them, where it would have
  * ended up anyway.
+ *
+ * `width` is a finite width in rem, as measured; anything else throws a `RangeError`. The build
+ * recurses, so a cycle or a line thousands of generations long can exceed the call stack
+ * (realistic data is far below).
  */
 export function pickAncestors<P extends Person, U extends UnionRecord>(
   family: Family<P, U>,
   id: string,
   width: number,
 ): Pedigree<P> | null {
+  if (!Number.isFinite(width)) throw new RangeError("pickAncestors: width must be a finite number of rem");
   // The parents' couple is always drawn, however narrow the width.
   const perRow = width >= MINI ? Math.floor(width / MINI) : 1;
   const limit: Limit = { maxGen: Infinity, perRow, couples: [] };
@@ -225,7 +231,10 @@ export const DESCENDANT_DEPTH = 4;
 /** Children shown before «show more». */
 export const CHILDREN_SHOWN = 8;
 
-/** Everyone descended from a person (each counted once, so a cycle in the data ends). */
+/**
+ * Everyone descended from a person (each counted once, so a cycle in the data ends). It recurses,
+ * so a line thousands of generations long can exceed the call stack (realistic data is far below).
+ */
 export function descendantCount<P extends Person, U extends UnionRecord>(family: Family<P, U>, id: string): number {
   const seen = new Set<string>();
   const count = (from: string): number => {
@@ -259,7 +268,10 @@ const LEAF_WIDTH = 10.5;
 /** Below this width (rem) descendants are always a list. */
 const TREE_MIN_WIDTH = 44;
 
-/** Whether the descendants fit as a top-down tree in `width` rem; otherwise they are an indented list. */
+/**
+ * Whether the descendants fit as a top-down tree in `width` rem (a finite width, as measured);
+ * otherwise they are an indented list.
+ */
 export function descendantsFitAsTree<P extends Person, U extends UnionRecord>(
   family: Family<P, U>,
   groups: UnionGroup<P, U>[],
