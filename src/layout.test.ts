@@ -4,6 +4,7 @@ import {
   createFamily,
   descendantCount,
   descendantsFitAsTree,
+  EMPTY_WEIGHT,
   leafCount,
   parentsInOrder,
   pickAncestors,
@@ -213,6 +214,55 @@ describe("unionGroups", () => {
   it("puts children of an unknown other parent last", () => {
     const groups = unionGroups(family, "nikos");
     expect(groups).toEqual([{ union: null, other: null, children: [family.byId.get("grandson")] }]);
+  });
+});
+
+describe("unionGroups: co-parents with no recorded marriage", () => {
+  it("groups the children of an unmarried couple by the co-parent", () => {
+    const groups = unionGroups(family, "yiannis");
+    expect(groups).toEqual([
+      {
+        union: null,
+        other: family.byId.get("sofia"),
+        children: [family.byId.get("antonis"), family.byId.get("manolis")],
+      },
+    ]);
+  });
+
+  it("orders a marriage, then co-parents by their first child, then children of no known other parent", () => {
+    // Νίκος Παπαδόπουλος (p) is married to Μαρία (w); Κατερίνα (y) and Ελένη (x) are not.
+    const f = createFamily({
+      people: ["p", "w", "x", "y", "c1", "c2", "c3", "c4", "c5"].map((id) => ({
+        id,
+        sex: "unknown" as const,
+        name: `${id} Παπαδόπουλος`,
+      })),
+      parents: [
+        ["p", "c1"],
+        ["y", "c1"],
+        ["p", "c2"],
+        ["x", "c2"],
+        ["p", "c3"],
+        ["p", "c4"],
+        ["w", "c4"],
+        ["p", "c5"],
+        ["y", "c5"],
+      ],
+      unions: [{ a: "p", b: "w" }],
+    });
+    const groups = unionGroups(f, "p");
+    expect(groups.map((g) => [g.union !== null, g.other?.id ?? null, g.children.map((c) => c.id)])).toEqual([
+      [true, "w", ["c4"]],
+      [false, "y", ["c1", "c5"]],
+      [false, "x", ["c2"]],
+      [false, null, ["c3"]],
+    ]);
+  });
+});
+
+describe("EMPTY_WEIGHT", () => {
+  it("is half a couple", () => {
+    expect(EMPTY_WEIGHT).toBe(0.5);
   });
 });
 

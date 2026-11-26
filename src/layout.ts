@@ -37,8 +37,11 @@ export type Pedigree<P extends Person> = { root: AncestorCouple<P>; modes: Recor
 const FULL = 14;
 const MID = 8.75;
 const MINI = 4.75;
-/** A parent without known parents still keeps a little room, so the other side gets most of it. */
-const EMPTY_WEIGHT = 0.5;
+/**
+ * The share of width (in couples of the top row) a parent with no known parents keeps in the
+ * ancestors part, so the other side gets most of it.
+ */
+export const EMPTY_WEIGHT = 0.5;
 
 const sexOrder = (person: Person) => (person.sex === "male" ? 0 : person.sex === "female" ? 1 : 2);
 
@@ -198,7 +201,12 @@ export function siblingsOf<P extends Person, U extends UnionRecord>(
 
 /* ---------- Descendants ---------- */
 
-/** A person's children by one marriage: `union` and `other` are null for children of no known spouse. */
+/**
+ * A person's children by one other parent, in one of three shapes:
+ * - a marriage: `union` and `other` are set;
+ * - a co-parent with no recorded marriage: `union` is null, `other` is set;
+ * - children of no known other parent: `union` and `other` are both null.
+ */
 export type UnionGroup<P extends Person, U extends UnionRecord = UnionRecord> = {
   union: U | null;
   other: P | null;
@@ -206,8 +214,9 @@ export type UnionGroup<P extends Person, U extends UnionRecord = UnionRecord> = 
 };
 
 /**
- * A person's children grouped by marriage, in marriage order. Children whose other parent is not
- * a known spouse come last. Marriages without children are kept, so spouses can be listed.
+ * A person's children grouped by other parent: first the marriages, in marriage order (those
+ * without children are kept, so spouses can be listed); then co-parents with no recorded
+ * marriage, in the order of their first child; last the children of no known other parent.
  * An unknown id has no groups.
  */
 export function unionGroups<P extends Person, U extends UnionRecord>(
@@ -221,8 +230,22 @@ export function unionGroups<P extends Person, U extends UnionRecord>(
     for (const child of shared) used.add(child.id);
     return { union, other: person, children: shared };
   });
-  const rest = children.filter((child) => !used.has(child.id));
-  if (rest.length) groups.push({ union: null, other: null, children: rest });
+  // A child has at most two parents, so at most one other parent here.
+  const coParents = new Map<string, UnionGroup<P, U>>();
+  const unknown: P[] = [];
+  for (const child of children) {
+    if (used.has(child.id)) continue;
+    const other = family.parents(child.id).find((parent) => parent.id !== id);
+    if (!other) {
+      unknown.push(child);
+      continue;
+    }
+    const group = coParents.get(other.id);
+    if (group) group.children.push(child);
+    else coParents.set(other.id, { union: null, other, children: [child] });
+  }
+  groups.push(...coParents.values());
+  if (unknown.length) groups.push({ union: null, other: null, children: unknown });
   return groups;
 }
 
