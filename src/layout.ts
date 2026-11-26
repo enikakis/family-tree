@@ -160,3 +160,115 @@ export function pickAncestors<P extends Person, U extends UnionRecord>(
   }
   return null;
 }
+
+/* ---------- Siblings ---------- */
+
+/** A brother or sister, and whether they share only one parent with the person. */
+export type Sibling<P> = { person: P; half: boolean };
+
+/**
+ * Brothers and sisters by birth: older and younger when both birth years are known, and those
+ * whose order is unknown (no year for them or for the person), who are not called either.
+ * An unknown id has none.
+ */
+export function siblingsOf<P extends Person, U extends UnionRecord>(
+  family: Family<P, U>,
+  id: string,
+): { older: Sibling<P>[]; younger: Sibling<P>[]; unknown: Sibling<P>[] } {
+  const self = family.byId.get(id);
+  const all = family
+    .siblings(id)
+    .map((sibling): Sibling<P> => ({ person: sibling, half: family.areHalfSiblings(id, sibling.id) }));
+  const born = self ? family.born(self) : undefined;
+  const yearOf = (sibling: Sibling<P>) => family.born(sibling.person);
+  const known = (sibling: Sibling<P>) => born !== undefined && yearOf(sibling) !== undefined;
+  return {
+    older: all.filter((sibling) => known(sibling) && yearOf(sibling)! < born!),
+    younger: all.filter((sibling) => known(sibling) && yearOf(sibling)! >= born!),
+    unknown: all.filter((sibling) => !known(sibling)),
+  };
+}
+
+/* ---------- Descendants ---------- */
+
+/** A person's children by one marriage: `union` and `other` are null for children of no known spouse. */
+export type UnionGroup<P extends Person, U extends UnionRecord> = {
+  union: U | null;
+  other: P | null;
+  children: P[];
+};
+
+/**
+ * A person's children grouped by marriage, in marriage order. Children whose other parent is not
+ * a known spouse come last. Marriages without children are kept, so spouses can be listed.
+ * An unknown id has no groups.
+ */
+export function unionGroups<P extends Person, U extends UnionRecord>(
+  family: Family<P, U>,
+  id: string,
+): UnionGroup<P, U>[] {
+  const children = family.children(id);
+  const used = new Set<string>();
+  const groups = family.spouses(id).map(({ union, person }): UnionGroup<P, U> => {
+    const shared = children.filter((child) => family.parents(child.id).some((parent) => parent.id === person.id));
+    for (const child of shared) used.add(child.id);
+    return { union, other: person, children: shared };
+  });
+  const rest = children.filter((child) => !used.has(child.id));
+  if (rest.length) groups.push({ union: null, other: null, children: rest });
+  return groups;
+}
+
+/** How deep the descendants are drawn; deeper branches end in a link. */
+export const DESCENDANT_DEPTH = 4;
+/** Children shown before «show more». */
+export const CHILDREN_SHOWN = 8;
+
+/** Everyone descended from a person (each counted once, so a cycle in the data ends). */
+export function descendantCount<P extends Person, U extends UnionRecord>(family: Family<P, U>, id: string): number {
+  const seen = new Set<string>();
+  const count = (from: string): number => {
+    let total = 0;
+    for (const child of family.children(from)) {
+      if (seen.has(child.id)) continue;
+      seen.add(child.id);
+      total += 1 + count(child.id);
+    }
+    return total;
+  };
+  return count(id);
+}
+
+/**
+ * How many leaves a branch has down to the drawn depth: the width it needs as a tree. `depth` is
+ * the person's own depth, 1 for a child of the person whose descendants are drawn.
+ */
+export function leafCount<P extends Person, U extends UnionRecord>(
+  family: Family<P, U>,
+  id: string,
+  depth: number,
+): number {
+  const children = family.children(id);
+  if (children.length === 0 || depth >= DESCENDANT_DEPTH) return 1;
+  return children.reduce((sum, child) => sum + leafCount(family, child.id, depth + 1), 0);
+}
+
+/** Room per leaf (rem) when the descendants are drawn as a branching tree instead of a list. */
+const LEAF_WIDTH = 10.5;
+/** Below this width (rem) descendants are always a list. */
+const TREE_MIN_WIDTH = 44;
+
+/** Whether the descendants fit as a top-down tree in `width` rem; otherwise they are an indented list. */
+export function descendantsFitAsTree<P extends Person, U extends UnionRecord>(
+  family: Family<P, U>,
+  groups: UnionGroup<P, U>[],
+  width: number,
+): boolean {
+  const leaves = groups.reduce(
+    (sum, group) => sum + group.children.reduce((s, child) => s + leafCount(family, child.id, 1), 0),
+    0,
+  );
+  return (
+    width >= TREE_MIN_WIDTH && leaves * LEAF_WIDTH <= width && groups.every((g) => g.children.length <= CHILDREN_SHOWN)
+  );
+}

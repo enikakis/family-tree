@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createFamily, parentsInOrder, pickAncestors } from "./layout";
+import {
+  createFamily,
+  descendantCount,
+  descendantsFitAsTree,
+  leafCount,
+  parentsInOrder,
+  pickAncestors,
+  siblingsOf,
+  unionGroups,
+} from "./layout";
 import { family, person } from "./testing/fixtures";
 
 describe("parentsInOrder", () => {
@@ -91,5 +100,109 @@ describe("pickAncestors", () => {
     // The threshold: 8 couples at exactly 4.75 rem each still fit, a hair narrower they do not.
     expect(pickAncestors(f, "m0", 38)!.top).toBe(4);
     expect(pickAncestors(f, "m0", 37.9)!.top).toBe(3);
+  });
+});
+
+describe("siblingsOf", () => {
+  it("splits brothers and sisters into older and younger", () => {
+    const { older, younger, unknown } = siblingsOf(family, "kostas");
+    expect(older.map((s) => s.person.id)).toEqual(["giorgis"]);
+    expect(younger).toEqual([]);
+    expect(unknown).toEqual([]);
+  });
+
+  it("does not call a sibling younger or older when a birth year is missing", () => {
+    const f = createFamily({
+      people: [
+        person("mother", "Μαρία", "female"),
+        person("me", "Γιώργης", "male", 1930),
+        person("elder", "Ελένη", "female", 1925),
+        person("nodate", "Νίκος", "male"),
+      ],
+      parents: [
+        ["mother", "me"],
+        ["mother", "elder"],
+        ["mother", "nodate"],
+      ],
+    });
+    const ids = (list: { person: { id: string } }[]) => list.map((s) => s.person.id);
+    const mine = siblingsOf(f, "me");
+    expect([ids(mine.older), ids(mine.younger), ids(mine.unknown)]).toEqual([["elder"], [], ["nodate"]]);
+    // Without the person's own year, nobody's order is known.
+    const theirs = siblingsOf(f, "nodate");
+    expect([ids(theirs.older), ids(theirs.younger), ids(theirs.unknown)]).toEqual([[], [], ["elder", "me"]]);
+  });
+
+  it("marks half-siblings", () => {
+    const { younger, unknown } = siblingsOf(family, "vasilis");
+    expect([...younger, ...unknown]).toEqual([{ person: family.byId.get("chrysa"), half: true }]);
+  });
+
+  it("does not mark a half-sibling when either one's other parent is unknown", () => {
+    // Eleni's mother is not recorded: she may be Maria's mother too, so neither page says «half».
+    const f = createFamily({
+      people: [
+        person("father", "Γιάννης", "male"),
+        person("mother", "Σοφία", "female"),
+        person("eleni", "Ελένη", "female"),
+        person("maria", "Μαρία", "female"),
+      ],
+      parents: [
+        ["father", "eleni"],
+        ["father", "maria"],
+        ["mother", "maria"],
+      ],
+    });
+    expect(siblingsOf(f, "eleni").unknown).toEqual([{ person: f.byId.get("maria"), half: false }]);
+    expect(siblingsOf(f, "maria").unknown).toEqual([{ person: f.byId.get("eleni"), half: false }]);
+  });
+});
+
+describe("unionGroups", () => {
+  it("groups children by marriage, in marriage order", () => {
+    const groups = unionGroups(family, "antonis");
+    expect(groups.map((g) => [g.other?.id, g.children.map((c) => c.id)])).toEqual([
+      ["froso", ["vasilis"]],
+      ["argyro", ["chrysa"]],
+    ]);
+  });
+
+  it("puts children of an unknown other parent last", () => {
+    const groups = unionGroups(family, "nikos");
+    expect(groups).toEqual([{ union: null, other: null, children: [family.byId.get("grandson")] }]);
+  });
+});
+
+describe("descendants", () => {
+  it("counts every descendant and the leaves of a branch", () => {
+    expect(descendantCount(family, "giorgis")).toBe(3);
+    expect(leafCount(family, "giorgis", 1)).toBe(2);
+  });
+
+  it("is a branching tree only when wide enough", () => {
+    const groups = unionGroups(family, "giorgis").filter((g) => g.children.length);
+    expect(descendantsFitAsTree(family, groups, 60)).toBe(true);
+    expect(descendantsFitAsTree(family, groups, 24)).toBe(false);
+  });
+
+  it("gives nothing for an unknown id", () => {
+    expect(siblingsOf(family, "nobody")).toEqual({ older: [], younger: [], unknown: [] });
+    expect(unionGroups(family, "nobody")).toEqual([]);
+    expect(descendantCount(family, "nobody")).toBe(0);
+  });
+
+  it("counts descendants once and ends on a cycle", () => {
+    const f = createFamily({
+      people: [
+        { id: "a", sex: "male" },
+        { id: "b", sex: "male" },
+      ],
+      parents: [
+        ["a", "b"],
+        ["b", "a"],
+      ],
+    });
+    expect(descendantCount(f, "a")).toBe(2);
+    expect(leafCount(f, "a", 1)).toBe(1);
   });
 });
