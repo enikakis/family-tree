@@ -106,7 +106,7 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     [person, family, show, locale, href, width, expanded, nameLang, renderFocus, nameId, transitionName],
   );
 
-  // Measure the width, and follow it.
+  // Measure the width, and follow it where the browser can (jsdom, in an app's tests, cannot).
   useBrowserLayoutEffect(() => {
     const element = treeRef.current;
     if (!element) return;
@@ -119,13 +119,14 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
       if (Number.isFinite(next)) setWidth(next);
     };
     measure();
+    if (typeof ResizeObserver !== "function") return;
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   // Draw the lines and the generation labels after every change, and again when the tree is
-  // resized or the fonts arrive (they change the cards' sizes).
+  // resized (where the browser can tell) or the fonts arrive (they change the cards' sizes).
   useBrowserLayoutEffect(() => {
     const element = treeRef.current;
     const svg = svgRef.current;
@@ -136,12 +137,12 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
       if (live && element.isConnected) drawConnectors(element, svg, labels, built.links, built.branching, locale);
     };
     draw();
-    const observer = new ResizeObserver(draw);
-    observer.observe(element);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(draw) : undefined;
+    observer?.observe(element);
     void document.fonts?.ready.then(draw);
     return () => {
       live = false;
-      observer.disconnect();
+      observer?.disconnect();
     };
   }, [built, locale]);
 

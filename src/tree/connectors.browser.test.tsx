@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import "../style.css";
 import { createDisplay } from "../display";
@@ -179,6 +179,15 @@ describe("the lines", () => {
     await expect.poll(() => element.clientWidth).toBeLessThan(800);
     await expect.poll(() => svg().getAttribute("width")).toBe(String(element.clientWidth));
     expect(svg().querySelectorAll("path").length).toBeGreaterThan(0);
+  });
+
+  it("are drawn once where there is no ResizeObserver, as in jsdom", async () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const { element } = await drawn("nikos", 1280);
+    expect(element.querySelectorAll("svg.ft-links path")).toHaveLength(linksOf("nikos", element).length + 1);
   });
 
   it("leave the tree without a sideways scroll at 360px, with long names", async () => {
