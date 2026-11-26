@@ -3,29 +3,49 @@ import { createTree, type Person, type Tree } from "@enikakis99/kinship";
 /** A marriage as your data records it: the two spouses' ids, and any fields of yours. */
 export type UnionRecord = { a: string; b: string };
 
-export type FamilyInput<P extends Person, U extends UnionRecord> = {
+/** What `createFamily` reads: your people, the parent links and the marriages. */
+export type FamilyInput<P extends Person, U extends UnionRecord = UnionRecord> = {
+  /** Everyone in the tree; if an id is listed twice, the last one counts (as in kinship). */
   people: readonly P[];
+  /** `[parentId, childId]` links; links naming an unknown person are ignored. */
   parents?: readonly (readonly [parentId: string, childId: string])[];
+  /** Marriages; those naming an unknown person, the same person twice, or a repeated pair are skipped. */
   unions?: readonly U[];
 };
 
-export type FamilyOptions<P extends Person, U extends UnionRecord> = {
+/** Optional readers for your own data shapes. */
+export type FamilyOptions<P extends Person, U extends UnionRecord = UnionRecord> = {
+  /** A person's display name, for kinship's `tree.name` (kinship's own default applies without it). */
   name?: (person: P) => string;
+  /** A person's birth year. Unlike kinship, defaults to the `born` field; only finite numbers count. */
   born?: (person: P) => number | undefined;
+  /** A marriage's year. Defaults to the `married` field of the union; only finite numbers count. */
   married?: (union: U) => number | undefined;
 };
 
-export type Spouse<P, U> = { person: P; union: U };
+/** A person's spouse and the union record that links them. */
+export type Spouse<P, U = UnionRecord> = { person: P; union: U };
 
-export type Family<P extends Person, U extends UnionRecord> = {
+/** The lookups the tree view needs, over kinship's tree. Unknown ids give empty lists. */
+export type Family<P extends Person, U extends UnionRecord = UnionRecord> = {
+  /** Kinship's tree, for `relate` and the rest of its API. */
   readonly tree: Tree<P>;
+  /** Every person by id. */
   readonly byId: ReadonlyMap<string, P>;
+  /** A person's recorded parents, oldest first (unknown birth year last, then as listed). */
   parents(id: string): P[];
+  /** A person's children in the same order. */
   children(id: string): P[];
+  /** Full and half siblings, without the person, once each, in the same order. */
   siblings(id: string): P[];
+  /** Whether they share exactly one parent and both have two recorded parents (kinship's rule). */
   areHalfSiblings(a: string, b: string): boolean;
+  /** A person's marriages with the other spouse, by marriage year (unknown last), then as listed. */
   spouses(id: string): Spouse<P, U>[];
+  /** A person's birth year, or undefined when unknown or not a finite number. */
   born(person: P): number | undefined;
+  /** A union's marriage year, or undefined when unknown or not a finite number. */
+  married(union: U): number | undefined;
 };
 
 /** A year counts only when it is a finite number. */
@@ -90,6 +110,7 @@ export function createFamily<P extends Person, U extends UnionRecord = UnionReco
     children: (id) => tree.children(id),
     areHalfSiblings: (a, b) => tree.areHalfSiblings(a, b),
     born,
+    married,
     siblings(id) {
       const found = new Map<string, P>();
       for (const parent of tree.parents(id)) {

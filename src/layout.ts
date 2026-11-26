@@ -1,6 +1,7 @@
 import type { Person } from "@enikakis99/kinship";
 import type { Family, UnionRecord } from "./family";
 
+export type { Person, Sex } from "@enikakis99/kinship";
 export {
   createFamily,
   type Family,
@@ -192,7 +193,7 @@ export function siblingsOf<P extends Person, U extends UnionRecord>(
 /* ---------- Descendants ---------- */
 
 /** A person's children by one marriage: `union` and `other` are null for children of no known spouse. */
-export type UnionGroup<P extends Person, U extends UnionRecord> = {
+export type UnionGroup<P extends Person, U extends UnionRecord = UnionRecord> = {
   union: U | null;
   other: P | null;
   children: P[];

@@ -1,6 +1,6 @@
 import { type Person, relate } from "@enikakis99/kinship";
 import { describe, expect, it } from "vitest";
-import { createFamily } from "./family";
+import { createFamily, type Family, type FamilyInput, type FamilyOptions } from "./family";
 import { siblingsOf } from "./layout";
 
 type P = Person & { born?: number; yob?: number };
@@ -205,5 +205,16 @@ describe("createFamily: duplicate ids", () => {
     const order = ids(family.children("p"));
     expect(ids(family.siblings("a"))).toEqual(order.filter((id) => id !== "a"));
     expect(ids(family.siblings("b"))).toEqual(order.filter((id) => id !== "b"));
+  });
+});
+
+describe("createFamily: types", () => {
+  it("defaults the union type, and exposes the wrapped married accessor", () => {
+    type Q = { id: string; sex: "male" };
+    const input: FamilyInput<Q> = { people: [{ id: "a", sex: "male" }] };
+    const options: FamilyOptions<Q> = {};
+    const f: Family<Q> = createFamily(input, options);
+    expect(f.married({ a: "a", b: "b", married: 1900 } as { a: string; b: string })).toBe(1900);
+    expect(f.married({ a: "a", b: "b", married: Number.NaN } as { a: string; b: string })).toBeUndefined();
   });
 });
