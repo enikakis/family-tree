@@ -27,12 +27,36 @@
   "files": [
     "dist"
   ],
+  "exports": {
+    "./layout": {
+      "import": {
+        "types": "./dist/layout.d.ts",
+        "default": "./dist/layout.js"
+      },
+      "require": {
+        "types": "./dist/layout.d.cts",
+        "default": "./dist/layout.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "layout": [
+        "./dist/layout.d.ts"
+      ]
+    }
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "build": "tsup",
+    "check:package": "publint && attw --pack .",
+    "test:dist": "node scripts/smoke-dist.mjs",
+    "prepublishOnly": "npm test && npm run build && npm run check:package && npm run test:dist"
   },
   "engines": {
     "node": ">=22.18"
