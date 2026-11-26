@@ -557,6 +557,176 @@ a:hover .ft-avatar {
   color: var(--ft-muted-fg);
 }
 
+/* ---------- Descendants: an indented branching list (phones) ---------- */
+
+.ft-descendants {
+  padding-top: 2.25rem;
+}
+.ft-descendants ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ft-union-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0 0.25rem 0.875rem;
+}
+.ft-union-dot {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: var(--ft-bg);
+  border: 1px solid color-mix(in srgb, var(--ft-accent) 50%, transparent);
+  color: var(--ft-accent);
+  position: relative;
+  z-index: 1;
+}
+.ft-union-dot .ft-ring {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.ft-union-title {
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ft-union-meta {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--ft-muted-fg);
+}
+.ft-descendants .ft-kids {
+  padding-left: 2.125rem;
+}
+.ft-union-caption + .ft-kids {
+  padding-left: 2.25rem;
+}
+.ft-item {
+  padding-top: 0.125rem;
+}
+.ft-node {
+  min-width: 0;
+}
+.ft-spouse-line {
+  margin: -0.25rem 0 0.125rem 3.375rem;
+  font-size: 0.875rem;
+  color: var(--ft-muted-fg);
+  overflow-wrap: anywhere;
+}
+.ft-spouse-line .ft-ring {
+  margin-right: 0.375rem;
+  color: var(--ft-accent);
+}
+.ft-spouse-line a {
+  color: var(--ft-fg);
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--ft-border);
+  line-height: 1.2;
+  display: inline-block;
+}
+.ft-more a,
+.ft-more button {
+  color: var(--ft-accent);
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0.375rem 0;
+  cursor: pointer;
+}
+.ft-spouse-line a:hover {
+  border-color: var(--ft-accent);
+}
+.ft-more a:hover,
+.ft-more button:hover {
+  text-decoration: underline;
+}
+.ft-more {
+  margin: 0.125rem 0 0.25rem 3.375rem;
+  font-size: 0.875rem;
+}
+.ft-sub-caption {
+  padding-left: 0.75rem;
+}
+.ft-sub-caption .ft-union-dot {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.ft-sub-caption .ft-union-title {
+  font-size: 0.875rem;
+}
+
+/* ---------- Descendants: a branching tree, when it fits ---------- */
+
+.ft-branching .ft-unions {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.ft-branching .ft-unions > li {
+  flex: var(--ft-leaves, 1) 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ft-branching .ft-union-caption {
+  flex-direction: column;
+  text-align: center;
+  gap: 0.375rem;
+  padding: 0;
+}
+.ft-branching .ft-kids,
+.ft-branching .ft-union-caption + .ft-kids {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0;
+  margin-top: 2.25rem;
+}
+.ft-branching .ft-item {
+  flex: var(--ft-leaves, 1) 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0.375rem;
+}
+.ft-branching .ft-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 12rem;
+}
+.ft-branching .ft-chip {
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.375rem 0.25rem;
+  width: 100%;
+}
+.ft-branching .ft-chip .ft-avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 0.9375rem;
+}
+.ft-branching .ft-spouse-line {
+  margin: 0;
+}
+.ft-branching .ft-more {
+  margin: 0.25rem 0 0;
+  text-align: center;
+}
+
 /* ---------- Narrow phones ---------- */
 
 @container (max-width: 22.4rem) {

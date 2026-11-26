@@ -1,0 +1,165 @@
+import { userEvent } from "@vitest/browser/context";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+import { render } from "vitest-browser-react";
+import "../style.css";
+import type { FamilyInput } from "../family";
+import { el } from "../locales/el";
+import { input, person, type TestPerson, type TestUnion } from "../testing/fixtures";
+import { FamilyTree } from "./FamilyTree";
+
+/** The test family with more people and parent links added. */
+function extended(people: TestPerson[], parents: [string, string][]): FamilyInput<TestPerson, TestUnion> {
+  return { ...input, people: [...input.people, ...people], parents: [...(input.parents ?? []), ...parents] };
+}
+
+/** A tree of the data in Greek, in a wrapper of the given width in px. */
+function tree(focus: string, px = 1280, data: FamilyInput<TestPerson, TestUnion> = input): ReactNode {
+  return (
+    <div style={{ width: `${px}px` }}>
+      <FamilyTree data={data} focus={focus} locale={el} href={(id) => `#/${id}`} />
+    </div>
+  );
+}
+
+/** Renders the tree and waits until it is drawn. */
+async function drawn(focus: string, px?: number, data?: FamilyInput<TestPerson, TestUnion>) {
+  const screen = render(tree(focus, px, data));
+  await expect.element(screen.getByRole("heading", { level: 2 })).toBeVisible();
+  return screen;
+}
+
+/** A caption's title and its meta line, as the screen shows them (one above the other). */
+const caption = (element: Element | null | undefined) =>
+  [text(element?.querySelector(".ft-union-title")?.firstChild), text(element?.querySelector(".ft-union-meta"))].join(
+    " | ",
+  );
+
+/** The text of an element, with white space collapsed. */
+const text = (element: Node | null | undefined) => element?.textContent?.replace(/\s+/g, " ").trim();
+
+describe("the descendants' captions", () => {
+  it("name the other parent of children with no recorded marriage, with no ring", async () => {
+    const screen = await drawn("yiannis");
+    const first = screen.container.querySelector(".ft-union-caption");
+    expect(text(first?.querySelector(".ft-union-title")?.firstChild)).toBe("Παιδιά με τη Σοφία");
+    expect(first?.querySelector(".ft-union-dot")).not.toBeNull();
+    expect(first?.querySelector(".ft-union-dot svg")).toBeNull();
+  });
+
+  it("give the wedding and the number of children of a marriage, with a ring", async () => {
+    const screen = await drawn("manolis");
+    const first = screen.container.querySelector(".ft-union-caption");
+    expect(caption(first)).toBe("Παιδιά με την Ελένη | γάμος 1914 · 2 παιδιά");
+    expect(first?.querySelector(".ft-union-dot svg")).not.toBeNull();
+  });
+
+  it("follow the order of the marriages", async () => {
+    const screen = await drawn("antonis");
+    const captions = [...screen.container.querySelectorAll(".ft-descendants > ul > li > .ft-union-caption")];
+    expect(captions.map(caption)).toEqual([
+      "Παιδιά με τη Φρόσω | γάμος 1912 · 1 παιδί",
+      "Παιδιά με την Αργυρώ | γάμος 1920 · 1 παιδί",
+    ]);
+  });
+});
+
+describe("the descendants", () => {
+  it("go down four generations, then end in a link with the number of those below", async () => {
+    const data = extended([person("baby", "Ελπίδα", "female", 2010)], [["grandson", "baby"]]);
+    const screen = await drawn("yiannis", 1280, data);
+    const node = screen.container.querySelector('[data-person="grandson"]')?.closest("[data-depth]");
+    expect(node?.getAttribute("data-depth")).toBe("4");
+    expect(screen.container.querySelector('[data-person="baby"]')).toBeNull();
+    const more = node?.closest("li")?.querySelector<HTMLAnchorElement>(".ft-more a");
+    expect(more?.textContent).toBe("+ 1 απόγονος · δείτε");
+    expect(more?.getAttribute("href")).toBe("#/grandson");
+  });
+
+  it("show eight children, then the rest after «show more»", async () => {
+    const kids = Array.from({ length: 11 }, (_, i) => person(`kid${i}`, `Παιδί${i}`, "male", 1980 + i));
+    const data = extended(
+      kids,
+      kids.map((kid): [string, string] => ["anna", kid.id]),
+    );
+    const screen = await drawn("anna", 1280, data);
+    const chips = () => screen.container.querySelectorAll(".ft-kids [data-person^='kid']").length;
+    expect(chips()).toBe(8);
+    await userEvent.click(screen.getByRole("button", { name: "Εμφάνιση ακόμη 3" }));
+    await expect.poll(chips).toBe(11);
+    expect(screen.container.querySelector("[data-more]")).toBeNull();
+  });
+
+  it("branch as a tree at 1280px", async () => {
+    const screen = await drawn("manolis", 1280);
+    expect(screen.container.querySelector(".ft-descendants.ft-branching")).not.toBeNull();
+  });
+
+  it("are a list at 360px", async () => {
+    const screen = await drawn("manolis", 360);
+    expect(screen.container.querySelector(".ft-descendants")).not.toBeNull();
+    expect(screen.container.querySelector(".ft-branching")).toBeNull();
+  });
+
+  it("list a child's spouses, marriages only, after the ring", async () => {
+    const screen = await drawn("manolis");
+    const line = screen.container
+      .querySelector('[data-person="giorgis"]')
+      ?.closest(".ft-node")
+      ?.querySelector(".ft-spouse-line");
+    expect(line?.querySelector("svg")).not.toBeNull();
+    expect(text(line)).toBe("Σύζυγος: Μαρία Παπαδόπουλος");
+    // Kostas has no spouse, and a co-parent with no marriage is no spouse.
+    const none = screen.container.querySelector('[data-person="kostas"]')?.closest(".ft-node");
+    expect(none?.querySelector(".ft-spouse-line")).toBeNull();
+  });
+
+  it("name the other parent when a child has children in two marriages", async () => {
+    const screen = await drawn("yiannis");
+    const subs = [...screen.container.querySelectorAll(".ft-sub-caption .ft-union-title")];
+    expect(subs.map((s) => text(s))).toEqual(["Με τη Φρόσω", "Με την Αργυρώ"]);
+    const node = screen.container.querySelector('[data-person="antonis"]')?.closest(".ft-node");
+    expect(node?.querySelector(".ft-spouse-line")).toBeNull();
+  });
+});
+
+describe("the descendants with long names", () => {
+  it("never scroll the tree sideways at 360px", async () => {
+    const data = extended(
+      [
+        {
+          ...person("long", "Αλεξανδροπουλοπαπαδοπουλος", "male", 1990),
+          surname: "Παπαδοπουλοαλεξανδροπουλοκαραγιαννοπουλος",
+        },
+      ],
+      [["anna", "long"]],
+    );
+    const screen = await drawn("anna", 360, data);
+    expect(screen.container.querySelector('[data-person="long"]')).not.toBeNull();
+    const element = screen.container.querySelector<HTMLElement>(".ft-tree");
+    expect(element?.scrollWidth).toBeLessThanOrEqual(element?.clientWidth ?? 0);
+  });
+
+  it("never scroll the tree sideways with a long co-parent's name in a caption and a long spouse's name", async () => {
+    const long = {
+      ...person("long", "Αλεξανδροπουλοπαπαδοπουλος", "female", 1990),
+      surname: "Παπαδοπουλοαλεξανδροπουλοκαραγιαννοπουλος",
+    };
+    const data: FamilyInput<TestPerson, TestUnion> = {
+      ...extended(
+        [long, person("kid", "Παιδί", "male", 2015)],
+        [
+          ["anna", "kid"],
+          ["long", "kid"],
+        ],
+      ),
+      unions: [...(input.unions ?? []), { a: "nikos", b: "long", married: 2012 }],
+    };
+    for (const focus of ["anna", "giorgis"]) {
+      const screen = await drawn(focus, 360, data);
+      const element = screen.container.querySelector<HTMLElement>(".ft-tree");
+      expect(element?.scrollWidth).toBeLessThanOrEqual(element?.clientWidth ?? 0);
+      screen.unmount();
+    }
+  });
+});

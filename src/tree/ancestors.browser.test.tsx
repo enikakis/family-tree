@@ -104,6 +104,6 @@ describe("the siblings", () => {
     const screen = render(tree(1280, { focus: "manolis" }));
     await expect.element(screen.getByRole("heading", { level: 2 })).toBeVisible();
     const order = [...screen.container.querySelectorAll(".ft-tree > section")].map((s) => s.className);
-    expect(order).toEqual(["ft-ancestors", "ft-siblings", "ft-focus"]);
+    expect(order).toEqual(["ft-ancestors", "ft-siblings", "ft-focus", "ft-descendants ft-branching"]);
   });
 });

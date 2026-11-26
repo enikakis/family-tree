@@ -4,6 +4,7 @@ import type { UnionRecord } from "../family";
 import { descendantsFitAsTree, unionGroups } from "../layout";
 import { ancestors } from "./ancestors";
 import { type BuildInput, createBuilder, type Link } from "./builder";
+import { descendants } from "./descendants";
 import { focusCard } from "./focus";
 import { siblings } from "./siblings";
 
@@ -25,12 +26,14 @@ export function buildTree<P extends Person, U extends UnionRecord>(
   const above = ancestors(builder, focusKey);
   const beside = siblings(builder);
   const middle = focusCard(builder, focusKey, groups);
+  const below = descendants(builder, childGroups, branching);
   return {
     content: (
       <>
         {above}
         {beside}
         {middle}
+        {below}
       </>
     ),
     links: builder.links,
