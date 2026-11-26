@@ -71,6 +71,32 @@ describe("the person's card", () => {
     expect(own.element().closest("[data-focus]")).not.toBeNull();
   });
 
+  /** The test family with a photo for Γιάννης, whose card is at the top of his tree. */
+  const withPhoto = (photo: string) => ({
+    ...input,
+    people: input.people.map((someone) => (someone.id === "yiannis" ? { ...someone, photo } : someone)),
+  });
+
+  it("shows the person's photo", async () => {
+    // A one-pixel GIF.
+    const gif = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    const screen = render(tree({ data: withPhoto(gif), focus: "yiannis" }));
+    await expect.element(screen.getByRole("heading", { level: 2 })).toBeVisible();
+    const avatar = screen.container.querySelector(".ft-focus-avatar")!;
+    const image = avatar.querySelector("img")!;
+    await expect.poll(() => image.complete && image.naturalWidth > 0).toBe(true);
+    expect(avatar.querySelector("img")).toBe(image);
+    expect(avatar.textContent).toBe("");
+  });
+
+  it("shows the person's initials when their photo does not load", async () => {
+    const screen = render(tree({ data: withPhoto("/no-such-photo.jpg"), focus: "yiannis" }));
+    await expect.element(screen.getByRole("heading", { level: 2 })).toBeVisible();
+    const avatar = screen.container.querySelector(".ft-focus-avatar")!;
+    await expect.poll(() => avatar.textContent).toBe("ΓΠ");
+    expect(avatar.querySelector("img")).toBeNull();
+  });
+
   it("lists a spouse as a link, with the wedding", async () => {
     const screen = render(tree({ focus: "giorgis" }));
     await expect.element(screen.getByRole("heading", { level: 3, name: "Σύζυγος" })).toBeVisible();
