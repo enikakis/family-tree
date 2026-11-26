@@ -62,14 +62,19 @@ export function openGliding(onOpen: (id: string) => void, id: string): void {
 export function useMoveAfterOpen(treeRef: RefObject<HTMLElement | null>, focus: string, built: unknown): void {
   const shown = useRef(focus);
   const moving = useRef(false);
+  // Whether anyone has been drawn: until then, a new `focus` is not a move (an app may start with
+  // a placeholder, "" or an unknown id, until its data arrives).
+  const drawnOnce = useRef(false);
   useBrowserLayoutEffect(() => {
     if (shown.current !== focus) {
       shown.current = focus;
-      moving.current = true;
+      if (drawnOnce.current) moving.current = true;
     }
     const tree = treeRef.current;
     const card = tree?.querySelector<HTMLElement>("[data-focus]");
-    if (!moving.current || !built || !tree || !card) return;
+    if (!built || !tree || !card) return;
+    drawnOnce.current = true;
+    if (!moving.current) return;
     moving.current = false;
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
     // The margin is the room left above the card: the browser scrolls each box no further than

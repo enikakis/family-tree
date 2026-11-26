@@ -135,6 +135,21 @@ describe("after moving to another person", () => {
     expect(document.activeElement).toBe(document.body);
   });
 
+  it.each([
+    ["an empty focus", ""],
+    ["an unknown id", "nobody"],
+  ])("neither scrolls nor moves focus on the first drawing after %s, while the data loads", async (_, placeholder) => {
+    await page.viewport(1280, 600);
+    // An app that has neither its data nor the person yet, then both.
+    const screen = render(tall({ data: { people: [] }, focus: placeholder }));
+    await expect.element(screen.getByRole("region")).toBeInTheDocument();
+    screen.rerender(tall());
+    await expect.element(screen.getByRole("heading", { level: 2, name: "Νίκος Παπαδόπουλος" })).toBeInTheDocument();
+    await expect.poll(() => screen.container.querySelectorAll("svg.ft-links path").length).toBeGreaterThan(0);
+    expect(window.scrollY).toBe(0);
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("stays where the reader is when only the data changes", async () => {
     await page.viewport(1280, 600);
     const screen = render(tall());
