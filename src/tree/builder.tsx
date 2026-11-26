@@ -38,6 +38,8 @@ export type BuildInput<P extends Person, U extends UnionRecord> = {
   renderFocus: ((person: P) => ReactNode) | undefined;
   /** The id of the person's name heading, unique on the page (from `useId`). */
   nameId: string;
+  /** A person's view-transition name, unique on the page, or undefined for someone not in the data. */
+  transitionName: (id: string) => string | undefined;
 };
 
 /**
@@ -48,6 +50,14 @@ export function createBuilder<P extends Person, U extends UnionRecord>(input: Bu
   const { show } = input;
   const links: Link[] = [];
   let sequence = 0;
+  // Each person's first avatar glides to its new place when the tree moves to another person. The
+  // person in the middle is named on their own avatar, so nowhere else.
+  const named = new Set<string>([input.person.id]);
+  const firstTransition = (id: string) => {
+    if (named.has(id)) return undefined;
+    named.add(id);
+    return input.transitionName(id);
+  };
 
   return {
     ...input,
@@ -57,12 +67,24 @@ export function createBuilder<P extends Person, U extends UnionRecord>(input: Bu
     links,
     /** A new key for a card's `data-k`, unique within this build. */
     key: () => `k${++sequence}`,
-    /** A person's photo or initials in a round frame; `dataKey` is where lines to the person end. */
-    avatar: (someone: P, dataKey: string, className?: string) => (
-      <span className={cx("ft-avatar", show.living(someone) && "ft-living", className)} data-k={dataKey} aria-hidden>
-        <AvatarFace photo={show.photo(someone)} initials={show.initials(someone)} />
-      </span>
-    ),
+    /**
+     * A person's photo or initials in a round frame; `dataKey` is where lines to the person end.
+     * `transition` is its view-transition name; without it, the person's first avatar gets theirs.
+     */
+    avatar: (someone: P, dataKey: string, className?: string, transition?: string) => {
+      const name = transition ?? firstTransition(someone.id);
+      return (
+        <span
+          className={cx("ft-avatar", show.living(someone) && "ft-living", className)}
+          data-k={dataKey}
+          aria-hidden
+          // The class lets the styles time this tree's transitions and leave the app's own alone.
+          style={name ? { viewTransitionName: name, viewTransitionClass: "ft-person" } : undefined}
+        >
+          <AvatarFace photo={show.photo(someone)} initials={show.initials(someone)} />
+        </span>
+      );
+    },
     /** The years and the nickname under a name, or nothing when neither is known. */
     meta: (someone: P) => {
       const parts = [show.years(someone), show.nickname(someone)].filter(Boolean);

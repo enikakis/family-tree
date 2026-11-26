@@ -1,15 +1,5 @@
 import type { Person } from "@enikakis99/kinship";
-import {
-  type JSX,
-  type MouseEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type JSX, type MouseEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
 import { cx } from "../cx";
 import { createDisplay, type PersonFields, type UnionFields } from "../display";
 import { createFamily, type FamilyInput, type UnionRecord } from "../family";
@@ -17,6 +7,8 @@ import type { FamilyTreeLocale } from "../locale";
 import { en } from "../locales/en";
 import { buildTree } from "./build";
 import { drawConnectors } from "./connectors";
+import { useBrowserLayoutEffect } from "./effect";
+import { openGliding, transitionNames, useFocusRevealed, useMoveAfterOpen } from "./moving";
 
 /** The props of `FamilyTree`. */
 export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecord> = {
@@ -43,9 +35,6 @@ export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecor
   /** Classes added to the root element. */
   className?: string;
 };
-
-/** A layout effect in the browser; on the server, where neither runs, a plain effect (React 18 warns otherwise). */
-const useBrowserLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * One person's family as a tree you scroll rather than pan: the person in the middle with their
@@ -92,14 +81,29 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     return createFamily(data, { name: read.name, born: read.born, married: read.married });
   }, [data, readName, readGiven, readSurname, readBorn, readMarried]);
   const show = useMemo(() => createDisplay(locale, personFields, unionFields), [locale, personFields, unionFields]);
+  // Each person keeps one view-transition name in this tree, so their avatar glides when it moves.
+  const people = data.people;
+  const transitionName = useMemo(() => transitionNames(nameId, people), [nameId, people]);
 
   const person = family.byId.get(focus);
   const built = useMemo(
     () =>
       person && width !== null
-        ? buildTree({ person, family, show, locale, href, width, expanded, nameLang, renderFocus, nameId })
+        ? buildTree({
+            person,
+            family,
+            show,
+            locale,
+            href,
+            width,
+            expanded,
+            nameLang,
+            renderFocus,
+            nameId,
+            transitionName,
+          })
         : null,
-    [person, family, show, locale, href, width, expanded, nameLang, renderFocus, nameId],
+    [person, family, show, locale, href, width, expanded, nameLang, renderFocus, nameId, transitionName],
   );
 
   // Measure the width, and follow it.
@@ -141,6 +145,11 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     };
   }, [built, locale]);
 
+  // After moving to another person, their parents in view and their name focused; after «show
+  // more», the first child it revealed focused.
+  useMoveAfterOpen(treeRef, focus, built);
+  const revealFrom = useFocusRevealed(built);
+
   // Every link to a person opens them here; modified clicks (new tabs and windows) follow the link.
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     const root = event.currentTarget;
@@ -148,6 +157,7 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     const more = target.closest<HTMLElement>("[data-more]");
     if (more && root.contains(more)) {
       const list = more.dataset.more!;
+      revealFrom(more);
       setExpanded((current) => new Set(current).add(list));
       return;
     }
@@ -155,7 +165,7 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
     if (!onOpen || !link || !root.contains(link)) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
-    onOpen(link.dataset.person!);
+    openGliding(onOpen, link.dataset.person!);
   };
 
   return (

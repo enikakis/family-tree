@@ -18,7 +18,7 @@ export function focusCard<P extends Person, U extends UnionRecord>(
   focusKey: string,
   groups: UnionGroup<P, U>[],
 ): ReactNode {
-  const { person, family, show, t, key, href, avatar, nameLang, renderFocus, nameId } = builder;
+  const { person, family, show, t, key, href, avatar, nameLang, renderFocus, nameId, transitionName } = builder;
   const spouses = groups.filter((group) => group.union !== null && group.other !== null);
   const lonely =
     family.parents(person.id).length === 0 && spouses.length === 0 && family.children(person.id).length === 0;
@@ -28,7 +28,7 @@ export function focusCard<P extends Person, U extends UnionRecord>(
 
   return (
     <section className="ft-focus" data-focus aria-labelledby={nameId}>
-      {avatar(person, focusKey, "ft-focus-avatar")}
+      {avatar(person, focusKey, "ft-focus-avatar", transitionName(person.id))}
       <h2 id={nameId} className="ft-focus-name" lang={nameLang} tabIndex={-1} data-focus-name>
         {show.name(person)}
       </h2>

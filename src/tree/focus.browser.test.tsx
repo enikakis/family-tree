@@ -95,7 +95,8 @@ describe("opening someone", () => {
     const screen = render(tree({ focus: "giorgis", onOpen }));
     const chip = screen.getByRole("link", { name: /^Μαρία Παπαδόπουλος/ });
     expect(await prevented(() => userEvent.click(chip))).toBe(true);
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith("maria");
+    // Inside a view transition, which calls it a frame later.
+    await vi.waitFor(() => expect(onOpen).toHaveBeenCalledExactlyOnceWith("maria"));
   });
 
   it.each([
@@ -153,7 +154,7 @@ describe("odd data", () => {
     await expect.element(link).toHaveAttribute("href", `#/${odd}`);
     await expect.element(link.getByText(odd, { exact: true })).toBeVisible();
     expect(await prevented(() => userEvent.click(link))).toBe(true);
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith(odd);
+    await vi.waitFor(() => expect(onOpen).toHaveBeenCalledExactlyOnceWith(odd));
   });
 
   it("gives two trees on one page no duplicate ids", async () => {

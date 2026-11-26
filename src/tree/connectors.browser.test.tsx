@@ -50,6 +50,7 @@ function linksOf(focus: string, element: HTMLElement, data: Data = input) {
     nameLang: undefined,
     renderFocus: undefined,
     nameId: "x",
+    transitionName: () => undefined,
   }).links;
 }
 

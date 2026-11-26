@@ -241,6 +241,20 @@ a:hover .ft-avatar {
   color: var(--ft-accent);
 }
 
+/* Moving to another person: the avatars glide to their new places. Only this tree's transitions
+   carry the `ft-person` class, so the app's own keep their timing. */
+::view-transition-group(*.ft-person) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*.ft-person),
+  ::view-transition-old(*.ft-person),
+  ::view-transition-new(*.ft-person) {
+    animation: none;
+  }
+}
+
 /* ---------- Ancestors ---------- */
 
 .ft-ancestors {
