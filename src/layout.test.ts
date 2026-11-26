@@ -1,3 +1,4 @@
+import type { Person } from "@enikakis99/kinship";
 import { describe, expect, it } from "vitest";
 import {
   createFamily,
@@ -25,6 +26,25 @@ describe("parentsInOrder", () => {
       ],
     });
     expect(parentsInOrder(f, "c").map((p) => p.id)).toEqual(["m", "u"]);
+  });
+});
+
+describe("parentsInOrder: unknown sex", () => {
+  it("keeps kinship's order for parents of unknown sex: birth year, then as listed", () => {
+    const f = createFamily({
+      people: [
+        { id: "c", sex: "male" },
+        { id: "u1", sex: "unknown" },
+        { id: "u2", sex: "unknown", born: 1890 } as Person,
+        { id: "u3", sex: "unknown" },
+      ],
+      parents: [
+        ["u3", "c"],
+        ["u1", "c"],
+        ["u2", "c"],
+      ],
+    });
+    expect(parentsInOrder(f, "c").map((p) => p.id)).toEqual(["u2", "u1", "u3"]);
   });
 });
 
@@ -69,8 +89,26 @@ describe("pickAncestors", () => {
     expect(() => pickAncestors(family, "nikos", Number.NaN)).toThrow(RangeError);
   });
 
-  it("is null for an unknown id", () => {
-    expect(pickAncestors(family, "nobody", 40)).toBeNull();
+  it("ends a cycle above the person that does not pass through them", () => {
+    const f = createFamily({
+      people: ["g1", "g2", "g3", "f", "p"].map((id) => ({ id, sex: "male" as const })),
+      parents: [
+        ["g1", "g2"],
+        ["g2", "g3"],
+        ["g3", "g1"],
+        ["g1", "f"],
+        ["f", "p"],
+      ],
+    });
+    const pedigree = pickAncestors(f, "p", 60)!;
+    const lines: string[][] = [];
+    const walk = (couple: NonNullable<typeof pedigree>["root"] | null, line: string[]) => {
+      if (!couple) return lines.push(line);
+      for (const [i, parent] of couple.persons.entries()) walk(couple.ups[i]!, [...line, parent.id]);
+    };
+    walk(pedigree.root, []);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(new Set(line).size).toBe(line.length);
   });
 
   it("stops at a person who is their own ancestor", () => {
@@ -178,6 +216,15 @@ describe("unionGroups", () => {
   });
 });
 
+describe("unknown ids", () => {
+  it("give nothing", () => {
+    expect(pickAncestors(family, "nobody", 40)).toBeNull();
+    expect(siblingsOf(family, "nobody")).toEqual({ older: [], younger: [], unknown: [] });
+    expect(unionGroups(family, "nobody")).toEqual([]);
+    expect(descendantCount(family, "nobody")).toBe(0);
+  });
+});
+
 describe("descendants", () => {
   it("counts every descendant and the leaves of a branch", () => {
     expect(descendantCount(family, "giorgis")).toBe(3);
@@ -188,12 +235,6 @@ describe("descendants", () => {
     const groups = unionGroups(family, "giorgis").filter((g) => g.children.length);
     expect(descendantsFitAsTree(family, groups, 60)).toBe(true);
     expect(descendantsFitAsTree(family, groups, 24)).toBe(false);
-  });
-
-  it("gives nothing for an unknown id", () => {
-    expect(siblingsOf(family, "nobody")).toEqual({ older: [], younger: [], unknown: [] });
-    expect(unionGroups(family, "nobody")).toEqual([]);
-    expect(descendantCount(family, "nobody")).toBe(0);
   });
 
   it("counts descendants once and ends on a cycle", () => {

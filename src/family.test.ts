@@ -73,6 +73,33 @@ describe("createFamily: siblings", () => {
     expect(family.siblings("nobody")).toEqual([]);
   });
 
+  it("passes the name option to kinship's tree", () => {
+    const named = createFamily<P & { given: string }>(
+      { people: [{ ...person("a", "male"), given: "Nikos" }] },
+      { name: (p) => p.given },
+    );
+    expect(named.tree.name(named.byId.get("a")!)).toBe("Nikos");
+  });
+
+  it("lets a custom born accessor win over a born field", () => {
+    const f = createFamily<P>(
+      {
+        people: [
+          { ...person("a", "male", 1900), yob: 1950 },
+          { ...person("b", "male", 1940), yob: 1920 },
+          person("p", "female"),
+        ],
+        parents: [
+          ["p", "a"],
+          ["p", "b"],
+        ],
+      },
+      { born: (x) => x.yob },
+    );
+    expect(f.born(f.byId.get("a")!)).toBe(1950);
+    expect(ids(f.children("p"))).toEqual(["b", "a"]);
+  });
+
   it("orders by a custom born accessor", () => {
     const byYob = createFamily<P>(
       {
