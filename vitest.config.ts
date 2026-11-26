@@ -18,7 +18,14 @@ export default defineConfig({
       {
         // Bundled before the first test: found mid-run, they would reload the page and load React twice.
         optimizeDeps: {
-          include: ["react", "react/jsx-dev-runtime", "react-dom", "react-dom/client", "vitest-browser-react"],
+          include: [
+            "react",
+            "react/jsx-dev-runtime",
+            "react-dom",
+            "react-dom/client",
+            "vitest-browser-react",
+            "axe-core",
+          ],
         },
         test: {
           name: "browser",
