@@ -86,7 +86,7 @@ describe("the lines", () => {
   it("run the trunk from the parents' card to the person's avatar", async () => {
     const { element } = await drawn("nikos", 1280);
     const origin = element.getBoundingClientRect();
-    const trunk = element.querySelector("svg.ft-links path.trunk:last-child") as Element;
+    const trunk = element.querySelector("svg.ft-links path.ft-trunk:last-child") as Element;
     const parents = element.querySelector('[data-gen="1"]')?.getBoundingClientRect() as DOMRect;
     const avatar = element.querySelector("[data-focus] [data-k]")?.getBoundingClientRect() as DOMRect;
     const { start, end } = ends(trunk);
@@ -123,12 +123,12 @@ describe("the lines", () => {
     const paths = [...element.querySelectorAll("svg.ft-links path")];
     const halves = links.flatMap((link, i) => (link.type === "sibling" && link.half ? [paths[i]] : []));
     expect(halves.length).toBeGreaterThan(0);
-    for (const path of halves) expect(path.classList.contains("dash")).toBe(true);
+    for (const path of halves) expect(path.classList.contains("ft-dash")).toBe(true);
     const whole = links.flatMap((link, i) => (link.type === "sibling" && !link.half ? [paths[i]] : []));
-    for (const path of whole) expect(path.classList.contains("dash")).toBe(false);
+    for (const path of whole) expect(path.classList.contains("ft-dash")).toBe(false);
   });
 
-  it("take the colour of their generation of descendants, g1 to g4", async () => {
+  it("take the colour of their generation of descendants, ft-g1 to ft-g4", async () => {
     const data: Data = {
       ...input,
       people: [...input.people, person("g3", "Ελπίδα", "female", 2010), person("g4", "Ηλίας", "male", 2035)],
@@ -143,10 +143,10 @@ describe("the lines", () => {
       if (link.type !== "child") return;
       const depth = depthOf(link.to);
       expect(depth).toBeDefined();
-      expect(paths[i].classList.contains(`g${depth}`)).toBe(true);
-      seen.add(`g${depth}`);
+      expect(paths[i].classList.contains(`ft-g${depth}`)).toBe(true);
+      seen.add(`ft-g${depth}`);
     });
-    expect([...seen].sort()).toEqual(["g1", "g2", "g3", "g4"]);
+    expect([...seen].sort()).toEqual(["ft-g1", "ft-g2", "ft-g3", "ft-g4"]);
   });
 
   it("are drawn for ids that are not CSS identifiers", async () => {

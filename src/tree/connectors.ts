@@ -6,8 +6,9 @@ import type { Link } from "./builder";
  * positions the cards actually have on the page.
  *
  * The paths are written into `svg` as markup, so their classes are plain strings that the
- * stylesheet matches inside `.ft-links`: `trunk`, `dash`, `stub` and `g1`…`g4` (the generation of
- * descendants the line leads to). They are not `ft-` prefixed because they never meet other CSS.
+ * stylesheet matches inside `.ft-links`: `ft-trunk`, `ft-dash`, `ft-stub` and `ft-g1`…`ft-g4` (the
+ * generation of descendants the line leads to). They are prefixed like every other class: an app's
+ * own rules for `.trunk` or `.g1` must not reach them.
  * The label rows written into `labelsBox` are plain `div`s with a `span`, and a `data-depth` for
  * descendants.
  *
@@ -123,12 +124,12 @@ export function drawConnectors(
       if (!a || !b) continue;
       const A = box(a);
       const B = box(b);
-      add(elbow(A.cx, A.b, B.cx, B.t, B.t - Math.min(1.1 * rem, (B.t - A.b) / 2)), link.trunk ? "trunk" : "");
+      add(elbow(A.cx, A.b, B.cx, B.t, B.t - Math.min(1.1 * rem, (B.t - A.b) / 2)), link.trunk ? "ft-trunk" : "");
     } else if (link.type === "stub") {
       const a = find(link.from);
       if (!a) continue;
       const A = box(a);
-      add(`M${A.cx} ${A.t}V${A.t - 1.1 * rem}`, "stub");
+      add(`M${A.cx} ${A.t}V${A.t - 1.1 * rem}`, "ft-stub");
     } else if (link.type === "sibling") {
       const b = find(link.to);
       if (!b || !trunk) continue;
@@ -138,23 +139,23 @@ export function drawConnectors(
       const first = firstSibling[link.side];
       if (first === null) {
         firstSibling[link.side] = B.cy;
-        add(`M${trunk.cx} ${B.cy}H${B.cx}`, link.half ? "dash" : "");
+        add(`M${trunk.cx} ${B.cy}H${B.cx}`, link.half ? "ft-dash" : "");
         continue;
       }
       const x = edge - s * 0.625 * rem;
-      add(`M${x} ${first}V${B.cy - radius}Q${x} ${B.cy} ${x + s * radius} ${B.cy}H${B.cx}`, link.half ? "dash" : "");
+      add(`M${x} ${first}V${B.cy - radius}Q${x} ${B.cy} ${x + s * radius} ${B.cy}H${B.cx}`, link.half ? "ft-dash" : "");
     } else if (link.type === "focus") {
       const b = find(link.to);
       if (!b || !focusCard) continue;
       const F = box(focusCard);
       const B = box(b);
       // Down to a marriage's caption, above the children: the children's colour.
-      if (branching) add(elbow(F.cx, F.b, B.cx, B.t), "g1");
+      if (branching) add(elbow(F.cx, F.b, B.cx, B.t), "ft-g1");
       else {
         const y = F.b + 0.9 * rem;
         add(
           `M${F.cx} ${F.b}V${y - radius}Q${F.cx} ${y} ${F.cx - radius} ${y}H${B.cx + radius}Q${B.cx} ${y} ${B.cx} ${y + radius}V${B.cy}`,
-          "g1",
+          "ft-g1",
         );
       }
     } else {
@@ -170,13 +171,13 @@ export function drawConnectors(
       if (branching) {
         const node = a.closest("[data-depth]") ?? a.parentElement!;
         const N = box(node);
-        add(elbow(A.cx, N.b, B.cx, B.t, B.t - Math.min(1.1 * rem, (B.t - N.b) / 2)), `g${depth}`);
-      } else add(rail(A.cx, A.cy, B.l + 1, B.cy), `g${depth}`);
+        add(elbow(A.cx, N.b, B.cx, B.t, B.t - Math.min(1.1 * rem, (B.t - N.b) / 2)), `ft-g${depth}`);
+      } else add(rail(A.cx, A.cy, B.l + 1, B.cy), `ft-g${depth}`);
     }
   }
   // The trunk: from the parents, past the siblings, to the person.
   const focusAvatar = focusCard?.querySelector("[data-k]");
-  if (trunk && focusAvatar) add(`M${trunk.cx} ${trunk.b}V${box(focusAvatar).t + 2}`, "trunk");
+  if (trunk && focusAvatar) add(`M${trunk.cx} ${trunk.b}V${box(focusAvatar).t + 2}`, "ft-trunk");
 
   // The tree's own box, which holds every card. Not its scroll height: that counts this layer too,
   // which then never shrank after a taller tree and left empty page below the footer.

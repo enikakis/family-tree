@@ -97,13 +97,13 @@ function couple<P extends Person, U extends UnionRecord>(
         className="ft-row"
         // A parent without known parents leaves their share of the row empty.
         style={vars({
-          "--pad-l": c.ups[0] ? 0 : weights[0],
-          "--pad-r": c.ups.length > 1 && !c.ups[1] ? weights[1] : 0,
+          "--ft-pad-l": c.ups[0] ? 0 : weights[0],
+          "--ft-pad-r": c.ups.length > 1 && !c.ups[1] ? weights[1] : 0,
         })}
       >
         {c.ups.map((up, i) =>
           up ? (
-            <li key={up.childId} className="ft-slot" style={vars({ "--w": weights[i] })}>
+            <li key={up.childId} className="ft-slot" style={vars({ "--ft-w": weights[i] })}>
               {couple(builder, up, parents[i].avatarKey, tree)}
             </li>
           ) : null,
@@ -118,7 +118,7 @@ function couple<P extends Person, U extends UnionRecord>(
         className={cx("ft-couple", mode === "mid" && "ft-mid", mode === "mini" && "ft-mini")}
         data-k={coupleKey}
         data-gen={c.gen}
-        style={vars({ "--col-w": `${colWidth}rem` })}
+        style={vars({ "--ft-col-w": `${colWidth}rem` })}
       >
         <span className="ft-sr-only">{t.parentsOf(show.name(child))} </span>
         {parents.map((parent) => parent.node)}

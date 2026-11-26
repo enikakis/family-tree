@@ -116,24 +116,24 @@
   z-index: 1;
 }
 /* One colour for each generation of descendants: on their avatars, the lines down to them and
-   their labels. `path.gN` and the label rows are written by connectors.ts. */
+   their labels. `path.ft-gN` and the label rows are written by connectors.ts. */
 .ft-tree [data-depth="1"],
-.ft-links path.g1,
+.ft-links path.ft-g1,
 .ft-labels > div[data-depth="1"] {
   --ft-gen: var(--ft-gen-1);
 }
 .ft-tree [data-depth="2"],
-.ft-links path.g2,
+.ft-links path.ft-g2,
 .ft-labels > div[data-depth="2"] {
   --ft-gen: var(--ft-gen-2);
 }
 .ft-tree [data-depth="3"],
-.ft-links path.g3,
+.ft-links path.ft-g3,
 .ft-labels > div[data-depth="3"] {
   --ft-gen: var(--ft-gen-3);
 }
 .ft-tree [data-depth="4"],
-.ft-links path.g4,
+.ft-links path.ft-g4,
 .ft-labels > div[data-depth="4"] {
   --ft-gen: var(--ft-gen-4);
 }
@@ -155,17 +155,17 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ft-links path[class^="g"] {
+.ft-links path:is(.ft-g1, .ft-g2, .ft-g3, .ft-g4) {
   stroke: color-mix(in srgb, var(--ft-gen) 75%, transparent);
 }
-.ft-links path.trunk {
+.ft-links path.ft-trunk {
   stroke: color-mix(in srgb, var(--ft-accent) 70%, transparent);
   stroke-width: 2;
 }
-.ft-links path.dash {
+.ft-links path.ft-dash {
   stroke-dasharray: 3 4;
 }
-.ft-links path.stub {
+.ft-links path.ft-stub {
   stroke-dasharray: 2 4;
 }
 
@@ -279,17 +279,17 @@ a:hover .ft-avatar {
 }
 .ft-row::before {
   content: "";
-  flex: var(--pad-l, 0) 1 0;
+  flex: var(--ft-pad-l, 0) 1 0;
 }
 .ft-row::after {
   content: "";
-  flex: var(--pad-r, 0) 1 0;
+  flex: var(--ft-pad-r, 0) 1 0;
 }
 .ft-slot {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
-  flex: var(--w, 1) 1 0;
+  flex: var(--ft-w, 1) 1 0;
   min-width: 0;
 }
 .ft-slot > .ft-row {
@@ -310,7 +310,7 @@ a:hover .ft-avatar {
 }
 .ft-parent {
   position: relative;
-  width: var(--col-w, 6rem);
+  width: var(--ft-col-w, 6rem);
   min-width: 0;
   display: flex;
   flex-direction: column;

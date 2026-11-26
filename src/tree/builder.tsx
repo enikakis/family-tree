@@ -6,7 +6,7 @@ import type { Family, UnionRecord } from "../family";
 import type { FamilyTreeLocale } from "../locale";
 import { AvatarFace } from "./avatar";
 
-/** Typed CSS custom properties for a `style` prop (`{ "--w": 2 }`). */
+/** Typed CSS custom properties for a `style` prop (`{ "--ft-w": 2 }`). */
 export const vars = (values: Record<string, string | number>) => values as CSSProperties;
 
 /** A line to draw between two cards, found by their `data-k` keys (see `connectors.ts`). */
