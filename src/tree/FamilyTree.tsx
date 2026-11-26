@@ -1,5 +1,5 @@
 import type { Person } from "@enikakis99/kinship";
-import { type JSX, type MouseEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useId, useMemo, useRef, useState } from "react";
 import { cx } from "../cx";
 import { createDisplay, type PersonFields, type UnionFields } from "../display";
 import { createFamily, type FamilyInput, type UnionRecord } from "../family";
@@ -55,7 +55,7 @@ export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord
   nameLang,
   theme,
   className,
-}: FamilyTreeProps<P, U>): JSX.Element {
+}: FamilyTreeProps<P, U>): ReactElement {
   const treeRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
