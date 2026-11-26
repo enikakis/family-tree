@@ -1,6 +1,7 @@
 import { type Person, relate } from "@enikakis99/kinship";
 import { describe, expect, it } from "vitest";
 import { createFamily } from "./family";
+import { siblingsOf } from "./layout";
 
 type P = Person & { born?: number; yob?: number };
 
@@ -79,7 +80,8 @@ describe("createFamily: siblings", () => {
           person("a", "male"),
           { ...person("b", "male"), yob: 1900 },
           { ...person("c", "male"), yob: 1890 },
-        ].concat([person("p", "female")]),
+          person("p", "female"),
+        ],
         parents: [
           ["p", "a"],
           ["p", "b"],
@@ -132,5 +134,76 @@ describe("createFamily: born", () => {
     const family = createFamily({ people: [person("a", "male", 1900), { id: "b", sex: "male", born: "x" } as never] });
     expect(family.born(family.byId.get("a")!)).toBe(1900);
     expect(family.born(family.byId.get("b")!)).toBeUndefined();
+  });
+});
+
+describe("createFamily: finite years only", () => {
+  const kids = (self: P): P[] => [self, person("x", "male", 1900), person("y", "male"), person("p", "female")];
+  const links: [string, string][] = [
+    ["p", "a"],
+    ["p", "x"],
+    ["p", "y"],
+  ];
+  const lists = (family: ReturnType<typeof createFamily<P>>) => {
+    const { older, younger, unknown } = siblingsOf(family, "a");
+    return [older, younger, unknown].map((list) => list.map((s) => s.person.id));
+  };
+
+  it("treats a NaN or infinite born field as unknown", () => {
+    const family = createFamily<P>({
+      people: [person("a", "male", Number.NaN), person("b", "male", Number.POSITIVE_INFINITY)],
+    });
+    expect(family.born(family.byId.get("a")!)).toBeUndefined();
+    expect(family.born(family.byId.get("b")!)).toBeUndefined();
+  });
+
+  it("treats a NaN from a custom born accessor as unknown", () => {
+    const family = createFamily<P>(
+      { people: kids({ ...person("a", "male"), yob: 1950 }), parents: links },
+      { born: (x) => (x.id === "x" ? new Date("x").getFullYear() : x.born) },
+    );
+    expect(family.born(family.byId.get("x")!)).toBeUndefined();
+    expect(lists(family)).toEqual([[], [], ["x", "y"]]);
+  });
+
+  it("keeps every sibling, under unknown, when the person's own year is NaN", () => {
+    const family = createFamily<P>({ people: kids(person("a", "male", Number.NaN)), parents: links });
+    expect(lists(family)).toEqual([[], [], ["x", "y"]]);
+  });
+
+  it("sorts a NaN marriage year with the unknown ones, after known years, in input order", () => {
+    type U = { a: string; b: string; married?: number };
+    const cast = ["x", "p1", "p2", "p3"].map((id) => person(id, id === "x" ? "male" : "female"));
+    const family = createFamily<P, U>({
+      people: cast,
+      unions: [
+        { a: "x", b: "p1", married: Number.NaN },
+        { a: "x", b: "p2", married: 1930 },
+        { a: "x", b: "p3" },
+      ],
+    });
+    expect(family.spouses("x").map((s) => s.person.id)).toEqual(["p2", "p1", "p3"]);
+  });
+});
+
+describe("createFamily: duplicate ids", () => {
+  it("orders siblings and children alike, by kinship's last occurrence of the id", () => {
+    const family = createFamily<P>({
+      people: [
+        person("a", "male"),
+        person("b", "male"),
+        person("p", "female"),
+        person("c", "male"),
+        person("a", "male"),
+      ],
+      parents: [
+        ["p", "a"],
+        ["p", "b"],
+        ["p", "c"],
+      ],
+    });
+    const order = ids(family.children("p"));
+    expect(ids(family.siblings("a"))).toEqual(order.filter((id) => id !== "a"));
+    expect(ids(family.siblings("b"))).toEqual(order.filter((id) => id !== "b"));
   });
 });

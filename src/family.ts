@@ -28,7 +28,9 @@ export type Family<P extends Person, U extends UnionRecord> = {
   born(person: P): number | undefined;
 };
 
-const numberOrUndefined = (value: unknown): number | undefined => (typeof value === "number" ? value : undefined);
+/** A year counts only when it is a finite number. */
+const finiteOrUndefined = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isFinite(value) ? value : undefined;
 
 /**
  * Wraps kinship's `createTree` with what the tree view needs besides: siblings (full and half) and
@@ -38,15 +40,16 @@ export function createFamily<P extends Person, U extends UnionRecord = UnionReco
   input: FamilyInput<P, U>,
   options: FamilyOptions<P, U> = {},
 ): Family<P, U> {
-  const born =
-    options.born ?? ((person: P): number | undefined => numberOrUndefined((person as { born?: unknown }).born));
-  const married =
-    options.married ?? ((union: U): number | undefined => numberOrUndefined((union as { married?: unknown }).married));
+  const readBorn = options.born ?? ((person: P): unknown => (person as { born?: unknown }).born);
+  const readMarried = options.married ?? ((union: U): unknown => (union as { married?: unknown }).married);
+  const born = (person: P): number | undefined => finiteOrUndefined(readBorn(person));
+  const married = (union: U): number | undefined => finiteOrUndefined(readMarried(union));
   const tree = createTree(input, { name: options.name, born });
 
   const position = new Map<string, number>();
   input.people.forEach((person, index) => {
-    if (!position.has(person.id)) position.set(person.id, index);
+    // Kinship keeps the last person recorded under an id, so the last position counts.
+    position.set(person.id, index);
   });
   // Birth year (unknown last), then position in `people`: kinship's order.
   const byBirth = (x: P, y: P): number => {
