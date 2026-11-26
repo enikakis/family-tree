@@ -1,10 +1,13 @@
 import type { Person } from "@enikakis99/kinship";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cx } from "../cx";
 import type { Display } from "../display";
 import type { Family, UnionRecord } from "../family";
 import type { FamilyTreeLocale } from "../locale";
 import { AvatarFace } from "./avatar";
+
+/** Typed CSS custom properties for a `style` prop (`{ "--w": 2 }`). */
+export const vars = (values: Record<string, string | number>) => values as CSSProperties;
 
 /** A line to draw between two cards, found by their `data-k` keys (see `connectors.ts`). */
 export type Link =
@@ -70,3 +73,15 @@ export function createBuilder<P extends Person, U extends UnionRecord>(input: Bu
 
 /** The builder of one tree, as `createBuilder` makes it. */
 export type Builder<P extends Person, U extends UnionRecord> = ReturnType<typeof createBuilder<P, U>>;
+
+/** The years in two halves that do not break, so narrow cards wrap after the dash. */
+export function SplitYears({ text }: { text: string }) {
+  const dash = text.indexOf("–");
+  if (dash < 0) return <span>{text}</span>;
+  return (
+    <>
+      <span>{text.slice(0, dash + 1)}</span>
+      <span>{text.slice(dash + 1)}</span>
+    </>
+  );
+}

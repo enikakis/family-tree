@@ -2,8 +2,10 @@ import type { Person } from "@enikakis99/kinship";
 import type { ReactNode } from "react";
 import type { UnionRecord } from "../family";
 import { descendantsFitAsTree, unionGroups } from "../layout";
+import { ancestors } from "./ancestors";
 import { type BuildInput, createBuilder, type Link } from "./builder";
 import { focusCard } from "./focus";
+import { siblings } from "./siblings";
 
 /**
  * The cards of one person's tree, the lines to draw between them once they are on the page, and
@@ -20,6 +22,18 @@ export function buildTree<P extends Person, U extends UnionRecord>(
   const childGroups = groups.filter((group) => group.children.length > 0);
   const branching = childGroups.length > 0 && descendantsFitAsTree(family, childGroups, width);
 
+  const above = ancestors(builder, focusKey);
+  const beside = siblings(builder);
   const middle = focusCard(builder, focusKey, groups);
-  return { content: middle, links: builder.links, branching };
+  return {
+    content: (
+      <>
+        {above}
+        {beside}
+        {middle}
+      </>
+    ),
+    links: builder.links,
+    branching,
+  };
 }
