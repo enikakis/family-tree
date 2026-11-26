@@ -41,6 +41,23 @@ describe("theme", () => {
     expect(root.getAttribute("lang")).toBe("el");
   });
 
+  it("keeps the look of its links under the app's own link styles", async () => {
+    // What CSS frameworks and site themes often set on every link.
+    addAppStyle("a { color: rgb(0, 0, 255); text-decoration: underline; }");
+    const root = await rootOf({ focus: "giorgis" });
+    const links = [...root.querySelectorAll<HTMLElement>("a[data-person]")];
+    expect(links.length).toBeGreaterThan(5);
+    for (const link of links) {
+      const style = getComputedStyle(link);
+      expect(style.textDecorationLine, link.dataset.person).toBe("none");
+      expect(style.color, link.dataset.person).not.toBe("rgb(0, 0, 255)");
+    }
+    // The cards are in the tree's own text colour.
+    for (const card of root.querySelectorAll(".ft-parent, .ft-chip")) {
+      expect(getComputedStyle(card).color).toBe(getComputedStyle(root).color);
+    }
+  });
+
   it.each(["light", "dark"] as const)(
     "takes the app's colours, set on the root through className, in %s",
     async (theme) => {

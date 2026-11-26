@@ -77,7 +77,10 @@
 :where(.ft-root, .ft-root *, .ft-root ::before, .ft-root ::after) {
   box-sizing: border-box;
 }
-:where(.ft-tree a[data-person]) {
+/* The people are links that look like cards. A class's weight (0,1,1) beats the app's rules for
+   every link (`a { color; text-decoration }` in CSS frameworks and site themes); the tree's own
+   link rules below come later with the same weight or more, so they still win. */
+.ft-tree a:where([data-person]) {
   color: inherit;
   text-decoration: none;
 }
