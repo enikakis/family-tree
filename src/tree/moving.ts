@@ -33,14 +33,19 @@ export function transitionNames(treeId: string, people: readonly { id: string }[
 /**
  * Opens someone through the app's `onOpen`, inside a view transition where the browser has them
  * and the reader has not asked for less motion, so the avatars glide to their new places.
- * `flushSync` draws the new tree inside the transition.
+ * `flushSync` draws the new tree inside the transition. Whatever `onOpen` returns is dropped: the
+ * browser would wait for a returned promise (a router's navigation), with the page frozen.
  */
 export function openGliding(onOpen: (id: string) => void, id: string): void {
   if (
     typeof document.startViewTransition === "function" &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    document.startViewTransition(() => flushSync(() => onOpen(id)));
+    document.startViewTransition(() => {
+      flushSync(() => {
+        onOpen(id);
+      });
+    });
   } else {
     onOpen(id);
   }

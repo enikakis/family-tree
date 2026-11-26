@@ -174,6 +174,20 @@ describe("opening someone", () => {
     await expect(spy.mock.results[0].value.ready).resolves.toBeUndefined();
   });
 
+  it("never waits for what onOpen returns, such as a router's navigation promise", async () => {
+    const spy = vi.spyOn(document, "startViewTransition");
+    // A navigation that never settles: the page would stay frozen while the transition waited for it.
+    const onOpen = vi.fn((_id: string) => new Promise<void>(() => {}));
+    const screen = render(tree({ focus: "giorgis", onOpen }));
+    await userEvent.click(screen.getByRole("link", { name: /^Μαρία Παπαδόπουλος/ }));
+    await expect.poll(() => onOpen.mock.calls).toEqual([["maria"]]);
+    let updated = false;
+    void spy.mock.results[0].value.updateCallbackDone.then(() => {
+      updated = true;
+    });
+    await expect.poll(() => updated).toBe(true);
+  });
+
   it("opens them at once when the reader asks for less motion", async () => {
     const spy = vi.spyOn(document, "startViewTransition");
     const matchMedia = window.matchMedia.bind(window);
