@@ -1,0 +1,55 @@
+{
+  "name": "@enikakis99/family-tree",
+  "version": "0.0.0",
+  "description": "One person's family as a tree you scroll, not pan: a React component that fits the width and works on phones and with screen readers.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "author": "enikakis",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enikakis/family-tree.git"
+  },
+  "homepage": "https://enikakis.github.io/family-tree/",
+  "bugs": {
+    "url": "https://github.com/enikakis/family-tree/issues"
+  },
+  "keywords": [
+    "family-tree",
+    "genealogy",
+    "pedigree",
+    "react",
+    "accessible",
+    "responsive",
+    "gedcom",
+    "kinship"
+  ],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@enikakis99/kinship": "^0.3.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "^22.20.7",
+    "publint": "^0.3.25",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
