@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import "../style.css";
+import type { FamilyInput } from "../family";
 import { el } from "../locales/el";
-import { input, type TestPerson, type TestUnion } from "../testing/fixtures";
+import { input, person, type TestPerson, type TestUnion } from "../testing/fixtures";
 import { FamilyTree, type FamilyTreeProps } from "./FamilyTree";
 
 /** The test family's tree in Greek, in a wrapper of the given width in px. */
@@ -98,6 +99,62 @@ describe("the siblings", () => {
     const captions = [...(section?.querySelectorAll(".ft-caption") ?? [])];
     expect(captions.map((c) => c.textContent)).toEqual([el.siblings]);
     expect(captions[0].classList.contains("ft-caption-left")).toBe(true);
+  });
+
+  /** The test family with more children of Μανώλης and Ελένη, Γιώργης's siblings. */
+  const withSiblings = (...siblings: TestPerson[]): FamilyInput<TestPerson, TestUnion> => ({
+    ...input,
+    people: [...input.people, ...siblings],
+    parents: [
+      ...(input.parents ?? []),
+      ...siblings.flatMap((sibling): [string, string][] => [
+        ["manolis", sibling.id],
+        ["eleni", sibling.id],
+      ]),
+    ],
+  });
+
+  /** The siblings' captions as `[text, side]`, and the people on each side, in page order. */
+  const sides = (screen: ReturnType<typeof render>) => {
+    const section = screen.container.querySelector(".ft-siblings")!;
+    const people = (side: string) =>
+      [...section.querySelectorAll(`.${side} a[data-person]`)].map((link) => link.getAttribute("data-person"));
+    return {
+      captions: [...section.querySelectorAll(".ft-caption")].map((caption) => [
+        caption.textContent,
+        caption.classList.contains("ft-caption-right") ? "right" : "left",
+      ]),
+      left: people("ft-left"),
+      right: people("ft-right"),
+    };
+  };
+
+  it("put the younger siblings on the right, under their own caption, when the older are on the left", async () => {
+    const data = withSiblings(person("theodora", "Θεοδώρα", "female", 1918));
+    const screen = render(tree(1280, { focus: "giorgis", data }));
+    await expect.element(screen.getByRole("link", { name: /^Κώστας Παπαδόπουλος/ })).toBeVisible();
+    expect(sides(screen)).toEqual({
+      captions: [
+        [el.olderSiblings, "left"],
+        [el.youngerSiblings, "right"],
+      ],
+      left: ["theodora"],
+      right: ["kostas"],
+    });
+  });
+
+  it("put those of unknown order on the right, after the younger, and call that side «siblings»", async () => {
+    const data = withSiblings(person("theodora", "Θεοδώρα", "female", 1918), person("eirini", "Ειρήνη", "female"));
+    const screen = render(tree(1280, { focus: "giorgis", data }));
+    await expect.element(screen.getByRole("link", { name: /^Ειρήνη Παπαδόπουλος/ })).toBeVisible();
+    expect(sides(screen)).toEqual({
+      captions: [
+        [el.olderSiblings, "left"],
+        [el.siblings, "right"],
+      ],
+      left: ["theodora"],
+      right: ["kostas", "eirini"],
+    });
   });
 
   it("are drawn between the ancestors and the person", async () => {

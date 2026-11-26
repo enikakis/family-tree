@@ -1,6 +1,6 @@
 import { userEvent } from "@vitest/browser/context";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { render } from "vitest-browser-react";
 import "../style.css";
 import type { FamilyInput } from "../family";
@@ -161,5 +161,58 @@ describe("the descendants with long names", () => {
       expect(element?.scrollWidth).toBeLessThanOrEqual(element?.clientWidth ?? 0);
       screen.unmount();
     }
+  });
+});
+
+describe("a tree with long names everywhere", () => {
+  /** The test family and an older sister for Γιώργης, with every name, nickname and place one long word. */
+  function longNamed(): FamilyInput<TestPerson, TestUnion> {
+    const word = "αλεξανδροπουλοπαπαδοπουλος";
+    return {
+      people: [...input.people, person("theodora", "Θεοδώρα", "female", 1918)].map((someone) => ({
+        ...someone,
+        given: `${someone.given}${word}`,
+        surname: `Παπαδοπουλο${word}`,
+        nickname: `Μπαρμπα${word}`,
+      })),
+      parents: [...(input.parents ?? []), ["manolis", "theodora"], ["eleni", "theodora"]],
+      unions: (input.unions ?? []).map((union) => ({ ...union, place: `Παπαδοπουλο${word}` })),
+    };
+  }
+
+  // Γιώργης: ancestors, a sibling on each side, a spouse, captions and nicknames; Γιάννης: the
+  // captions of a son's two marriages; Μανώλης: his descendants branch at 768px. All with the
+  // app's facts in the card.
+  const cases = [360, 768].flatMap((px) => ["giorgis", "yiannis", "manolis"].map((focus) => [px, focus] as const));
+  it.each(cases)("never scrolls sideways at %ipx, around %s, even with no hyphenation", async (px, focus) => {
+    // As in a browser with no hyphenation dictionary for the names' language (or names in an
+    // English page): a long word breaks only where the styles let it.
+    const style = document.createElement("style");
+    style.textContent = ".ft-root * { hyphens: manual !important; }";
+    document.head.append(style);
+    onTestFinished(() => style.remove());
+    const screen = render(
+      // Arial and its metric-compatible Liberation Sans (on CI's Linux) wrap the names the same everywhere.
+      <div style={{ width: `${px}px`, fontFamily: 'Arial, "Liberation Sans", sans-serif' }}>
+        <FamilyTree
+          data={longNamed()}
+          focus={focus}
+          locale={el}
+          href={(id) => `#/${id}`}
+          renderFocus={() => (
+            <dl className="ft-facts">
+              <div>
+                <dt>Γέννηση</dt>
+                <dd>Παπαδοπουλοαλεξανδροπουλοπαπαδοπουλος</dd>
+              </div>
+            </dl>
+          )}
+        />
+      </div>,
+    );
+    await expect.element(screen.getByRole("heading", { level: 2 })).toBeVisible();
+    const element = screen.container.querySelector<HTMLElement>(".ft-tree")!;
+    await expect.poll(() => element.querySelectorAll("svg.ft-links path").length).toBeGreaterThan(0);
+    expect(element.scrollWidth).toBeLessThanOrEqual(element.clientWidth);
   });
 });
