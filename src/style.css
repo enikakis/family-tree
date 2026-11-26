@@ -4,13 +4,19 @@
  * tree's own area (container queries), so it fits wherever it is placed.
  *
  * Every colour, the radius and the display font are custom properties on `.ft-root`; set them on
- * the root (through `className`) or on any element above it to restyle the tree.
+ * the root, through `className` or your own `.ft-root` rule, to restyle the tree in both themes.
  */
 
 /* ---------- Theme ---------- */
 
 .ft-root {
   container-type: inline-size;
+  color: var(--ft-fg);
+  background: var(--ft-bg);
+}
+/* The themes have no specificity, so any rule of the app on the root wins in both; dark still beats
+   light, by coming later. */
+:where(.ft-root) {
   color-scheme: light;
   --ft-bg: hsl(40 20% 99%);
   --ft-fg: hsl(220 15% 14%);
@@ -30,12 +36,10 @@
   /* `inherit` takes the value of an element above that sets it; with none, the fonts that use it
      are invalid and fall back to the page's own font. */
   --ft-font-display: inherit;
-  color: var(--ft-fg);
-  background: var(--ft-bg);
 }
 /* Dark: with the system unless the app asks for light, and whenever it asks for dark. */
 @media (prefers-color-scheme: dark) {
-  .ft-root:not([data-ft-theme="light"]) {
+  :where(.ft-root:not([data-ft-theme="light"])) {
     color-scheme: dark;
     --ft-bg: hsl(220 18% 9%);
     --ft-fg: hsl(40 15% 92%);
@@ -51,7 +55,7 @@
     --ft-gen-4: hsl(36 70% 58%);
   }
 }
-.ft-root[data-ft-theme="dark"] {
+:where(.ft-root[data-ft-theme="dark"]) {
   color-scheme: dark;
   --ft-bg: hsl(220 18% 9%);
   --ft-fg: hsl(40 15% 92%);
