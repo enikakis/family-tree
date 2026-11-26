@@ -49,6 +49,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:unit": "vitest run --project unit",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "biome check .",
@@ -68,10 +69,18 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "2.6.9",
     "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser": "^3.2.7",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.1",
     "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "vitest-browser-react": "1.0.1"
   },
   "publishConfig": {
     "access": "public"

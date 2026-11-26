@@ -1,0 +1,32 @@
+import { configDefaults, defineConfig } from "vitest/config";
+
+/*
+ * Two projects: `unit` runs in Node (the layout, the texts, rendering on the server); `browser`
+ * runs the component in Chromium through Playwright, where it can measure and lay out.
+ */
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.{ts,tsx}"],
+          exclude: [...configDefaults.exclude, "src/**/*.browser.test.tsx"],
+        },
+      },
+      {
+        test: {
+          name: "browser",
+          include: ["src/**/*.browser.test.tsx"],
+          browser: {
+            enabled: true,
+            provider: "playwright",
+            headless: true,
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
+  },
+});
