@@ -1,0 +1,153 @@
+import type { Person } from "@enikakis99/kinship";
+import {
+  type JSX,
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { cx } from "../cx";
+import { createDisplay, type PersonFields, type UnionFields } from "../display";
+import { createFamily, type FamilyInput, type UnionRecord } from "../family";
+import type { FamilyTreeLocale } from "../locale";
+import { en } from "../locales/en";
+import { buildTree } from "./build";
+
+/** The props of `FamilyTree`. */
+export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecord> = {
+  /** Your people, parent links and marriages, in kinship's shape. */
+  data: FamilyInput<P, U>;
+  /** The id of the person in the middle. An id that is not in `data` draws an empty tree. */
+  focus: string;
+  /** Every person is a real link to this address, so new tabs and the back button work. */
+  href: (id: string) => string;
+  /** Called on a plain click on a person (modified clicks follow the link); without it, links just navigate. */
+  onOpen?: (id: string) => void;
+  /** The tree's texts. Default: English. */
+  locale?: FamilyTreeLocale;
+  /** Readers for your person shape (name, years, photo…). */
+  person?: PersonFields<P>;
+  /** Readers for your union shape (the wedding). */
+  union?: UnionFields<U>;
+  /** Your own content in the person's card: dates and places, a life story, buttons. */
+  renderFocus?: (person: P) => ReactNode;
+  /** `lang` on names, when they are in another language than the texts. */
+  nameLang?: string;
+  /** Light or dark; omitted, it follows the system. */
+  theme?: "light" | "dark";
+  /** Classes added to the root element. */
+  className?: string;
+};
+
+/** A layout effect in the browser; on the server, where neither runs, a plain effect (React 18 warns otherwise). */
+const useBrowserLayoutEffect = typeof document === "undefined" ? useEffect : useLayoutEffect;
+
+/**
+ * One person's family as a tree you scroll rather than pan: the person in the middle with their
+ * spouses, ancestors above, siblings beside and descendants below.
+ *
+ * The cards are plain HTML (headings, lists, real links). The tree needs its width, so it is drawn
+ * in the browser; on the server it renders its empty, labelled region.
+ */
+export function FamilyTree<P extends Person, U extends UnionRecord = UnionRecord>({
+  data,
+  focus,
+  href,
+  onOpen,
+  locale = en,
+  person: personFields,
+  union: unionFields,
+  renderFocus,
+  nameLang,
+  theme,
+  className,
+}: FamilyTreeProps<P, U>): JSX.Element {
+  const treeRef = useRef<HTMLDivElement>(null);
+  const nameId = useId();
+  // The usable width in rem decides how many generations of ancestors fit.
+  const [width, setWidth] = useState<number | null>(null);
+  // Lists of children opened with «show more».
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+
+  // The family is indexed again only when the data or the readers it uses change.
+  const readName = personFields?.name;
+  const readGiven = personFields?.given;
+  const readSurname = personFields?.surname;
+  const readBorn = personFields?.born;
+  const readMarried = unionFields?.married;
+  const family = useMemo(() => {
+    // Names, birth years and marriage years read the same in every language.
+    const read = createDisplay<P, U>(
+      en,
+      { name: readName, given: readGiven, surname: readSurname, born: readBorn },
+      { married: readMarried },
+    );
+    return createFamily(data, { name: read.name, born: read.born, married: read.married });
+  }, [data, readName, readGiven, readSurname, readBorn, readMarried]);
+  const show = useMemo(() => createDisplay(locale, personFields, unionFields), [locale, personFields, unionFields]);
+
+  const person = family.byId.get(focus);
+  const built = useMemo(
+    () =>
+      person && width !== null
+        ? buildTree({ person, family, show, locale, href, width, expanded, nameLang, renderFocus, nameId })
+        : null,
+    [person, family, show, locale, href, width, expanded, nameLang, renderFocus, nameId],
+  );
+
+  // Measure the width, and follow it.
+  useBrowserLayoutEffect(() => {
+    const element = treeRef.current;
+    if (!element) return;
+    const measure = () => {
+      const style = getComputedStyle(element);
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const inner = element.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+      // Rounded down to a quarter rem, so small changes (a scrollbar) do not rebuild the tree.
+      const next = Math.floor(inner / rem / 0.25) * 0.25;
+      if (Number.isFinite(next)) setWidth(next);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  // Every link to a person opens them here; modified clicks (new tabs and windows) follow the link.
+  const onClick = (event: MouseEvent<HTMLDivElement>) => {
+    const root = event.currentTarget;
+    const target = event.target as Element;
+    const more = target.closest<HTMLElement>("[data-more]");
+    if (more && root.contains(more)) {
+      const list = more.dataset.more!;
+      setExpanded((current) => new Set(current).add(list));
+      return;
+    }
+    const link = target.closest<HTMLAnchorElement>("a[data-person]");
+    if (!onOpen || !link || !root.contains(link)) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    onOpen(link.dataset.person!);
+  };
+
+  return (
+    // The clicks come from the links and buttons inside, which the keyboard reaches on its own.
+    // biome-ignore lint/a11y/noStaticElementInteractions: delegated clicks of keyboard-accessible links and buttons
+    // biome-ignore lint/a11y/useKeyWithClickEvents: delegated clicks of keyboard-accessible links and buttons
+    <div className={cx("ft-root", className)} lang={locale.lang} data-ft-theme={theme} onClick={onClick}>
+      {/* biome-ignore lint/a11y/useSemanticElements: an explicit region, as on the site; the tree's parts are its sections */}
+      <div
+        ref={treeRef}
+        className="ft-tree"
+        role="region"
+        aria-label={locale.treeOf(person ? show.name(person) : focus)}
+      >
+        {built?.content}
+      </div>
+    </div>
+  );
+}

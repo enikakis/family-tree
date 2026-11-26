@@ -1,5 +1,5 @@
 import type { Sex } from "@enikakis99/kinship";
-import { createFamily, type Family } from "../family";
+import { createFamily, type Family, type FamilyInput } from "../family";
 
 /** The people in the test trees: fictional, with the surname «Παπαδόπουλος». */
 export type TestPerson = { id: string; sex: Sex; given: string; surname: string; born?: number };
@@ -33,7 +33,7 @@ export const person = (id: string, given: string, sex: Sex, born?: number): Test
  * antonis has two wives, so vasilis and chrysa are half-siblings. Maria's parents and the grandson's
  * mother are not recorded. The grandson is named Μανώλης, after his great-grandfather.
  */
-export const family: Family<TestPerson, TestUnion> = createFamily<TestPerson, TestUnion>({
+export const input: FamilyInput<TestPerson, TestUnion> = {
   people: [
     person("yiannis", "Γιάννης", "male", 1862),
     person("sofia", "Σοφία", "female", 1866),
@@ -80,4 +80,7 @@ export const family: Family<TestPerson, TestUnion> = createFamily<TestPerson, Te
     { a: "antonis", b: "argyro", married: 1920 },
     { a: "antonis", b: "froso", married: 1912 },
   ],
-});
+};
+
+/** The family above, as `createFamily` indexes it. */
+export const family: Family<TestPerson, TestUnion> = createFamily(input);
