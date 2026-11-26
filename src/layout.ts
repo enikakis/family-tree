@@ -51,7 +51,7 @@ export function parentsInOrder<P extends Person, U extends UnionRecord>(family: 
 
 /** How far a build may go. */
 type Limit = {
-  /** The highest generation built. */
+  /** The highest generation to build; lowered when a generation is cut. */
   maxGen: number;
   /** The most couples a generation can hold and still be drawn. */
   perRow: number;
@@ -67,7 +67,7 @@ type Limit = {
  * - Pedigree collapse: when cousins marry, the same ancestors come back on many branches and a
  *   generation can double each time. A generation's couples share one row, so a generation with
  *   more than `limit.perRow` couples can never be drawn: it and every generation above it are cut
- *   (`limit.maxGen` drops below it). A build makes at most `perRow + 1` couples a generation.
+ *   (`limit.maxGen` drops below it). A build makes at most `perRow` couples a generation (and at most `perRow + 1` lookups).
  */
 function buildCouple<P extends Person, U extends UnionRecord>(
   family: Family<P, U>,
@@ -138,7 +138,7 @@ export function pickAncestors<P extends Person, U extends UnionRecord>(
   const known = buildCouple(family, id, 1, limit, new Set([id]));
   if (!known) return null;
   // `known` may still hold couples built above a cut found later; the search starts below the cut,
-  // and the builds below it never reach `perRow` again.
+  // and the builds below it never go past `perRow`.
   for (let maxGen = Math.min(depthOf(known), limit.maxGen); maxGen >= 1; maxGen--) {
     const root = buildCouple(family, id, 1, { maxGen, perRow, couples: [] }, new Set([id]))!;
     const widths: Record<number, number> = {};

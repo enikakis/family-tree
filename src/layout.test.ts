@@ -88,5 +88,8 @@ describe("pickAncestors", () => {
     const f = createFamily({ people, parents });
     // 60 rem: generations of 1, 2, 4, 8 couples fit (8 couples get 7.5 rem ≥ 4.75); 16 would not.
     expect(pickAncestors(f, "m0", 60)!.top).toBe(4);
+    // The threshold: 8 couples at exactly 4.75 rem each still fit, a hair narrower they do not.
+    expect(pickAncestors(f, "m0", 38)!.top).toBe(4);
+    expect(pickAncestors(f, "m0", 37.9)!.top).toBe(3);
   });
 });
