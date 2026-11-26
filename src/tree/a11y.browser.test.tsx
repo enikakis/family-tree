@@ -35,6 +35,8 @@ describe("accessibility", () => {
     const root = screen.container.querySelector<HTMLElement>(".ft-root")!;
     const lines = root.querySelector<SVGSVGElement>("svg.ft-links")!;
     await expect.poll(() => lines.querySelectorAll("path").length).toBeGreaterThan(0);
+    // axe leaves the contrast of anything outside the window unchecked: the whole tree must be in it.
+    expect(root.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     expect(await violations(root)).toEqual([]);
     // axe cannot see through an SVG, so it leaves the contrast of the text over the lines' layer
     // unchecked. That layer is transparent but for the lines: without it, the text must pass too.
