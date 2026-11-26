@@ -197,6 +197,9 @@
   text-transform: uppercase;
   font-weight: 600;
   color: var(--ft-muted-fg);
+  /* An opaque chip over the 1px rule behind it, with a gap above and below the text. */
+  background: var(--ft-bg);
+  padding: 0.375rem 0;
 }
 .ft-labels :where(div[data-depth]) span {
   color: var(--ft-gen);

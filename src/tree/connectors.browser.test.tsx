@@ -11,11 +11,12 @@ import { FamilyTree } from "./FamilyTree";
 
 type Data = FamilyInput<TestPerson, TestUnion>;
 
-/* The package sets no font; the host does. A sans-serif keeps the labels' width realistic. */
 /** The test family's tree in Greek, in a wrapper of the given width in px. */
 function tree(focus: string, px: number, data: Data = input): ReactNode {
   return (
-    <div style={{ width: `${px}px`, fontFamily: "system-ui, sans-serif" }}>
+    // The package sets no font; the host does. Arial and its metric-compatible Liberation Sans (on
+    // CI's Linux) give the labels the same widths everywhere, unlike `system-ui`.
+    <div style={{ width: `${px}px`, fontFamily: 'Arial, "Liberation Sans", sans-serif' }}>
       <FamilyTree data={data} focus={focus} locale={el} href={(id) => `#/${id}`} />
     </div>
   );
@@ -222,6 +223,25 @@ describe("the generation labels", () => {
       expect(inner.right).toBeLessThanOrEqual(outer.right + 0.5);
       expect(inner.top).toBeGreaterThanOrEqual(outer.top - 0.5);
       expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 0.5);
+    }
+  });
+
+  it("sit on the tree's background, with room above and below, over the rule at 360px", async () => {
+    const { element } = await drawn("nikos", 360);
+    const root = element.closest(".ft-root") as HTMLElement;
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = getComputedStyle(root).getPropertyValue("--ft-bg");
+    root.append(probe);
+    const bg = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const spans = [...element.querySelectorAll<HTMLElement>(".ft-labels span")];
+    expect(spans.length).toBeGreaterThan(0);
+    for (const span of spans) {
+      const style = getComputedStyle(span);
+      expect(style.backgroundColor).toBe(bg);
+      expect(bg).not.toBe("rgba(0, 0, 0, 0)");
+      expect(style.paddingTop).toBe("6px");
+      expect(style.paddingBottom).toBe("6px");
     }
   });
 });
