@@ -26,13 +26,23 @@ function section(heading: string): string {
   return after.split(/^## /m)[0]!;
 }
 
-/** The first column of a section's table, without the backticks. */
-function firstColumn(text: string): string[] {
+/** The rows of a section's table, below its header, as cells without the backticks. */
+function tableRows(text: string): string[][] {
   return text
     .split("\n")
     .filter((line) => line.startsWith("|"))
     .slice(2)
-    .map((line) => line.split("|")[1]!.trim().replaceAll("`", ""));
+    .map((line) =>
+      line
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim().replaceAll("`", "")),
+    );
+}
+
+/** The first column of a section's table, without the backticks. */
+function firstColumn(text: string): string[] {
+  return tableRows(text).map((row) => row[0]!);
 }
 
 afterEach(() => {
@@ -152,18 +162,43 @@ describe("the README's Next.js wrapper", () => {
 });
 
 describe("the README's theming", () => {
+  // The theme blocks of the stylesheet: light, dark with the system, and dark on request, each as
+  // its `--ft-*` declarations. The properties the stylesheet sets elsewhere for itself are not the
+  // app's to set.
+  const css = read("./style.css");
+  const themeBlock = /:where\(\.ft-root(:not\(\[data-ft-theme="light"\]\)|\[data-ft-theme="dark"\])?\)\s*\{([^}]*)\}/g;
+  const blocks = [...css.matchAll(themeBlock)].map(([, selector = "", body]) => ({
+    dark: selector !== "",
+    values: new Map([...body!.matchAll(/(--ft-[\w-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name!, value!])),
+  }));
+  const light = blocks.find((block) => !block.dark)!.values;
+  const dark = blocks.find((block) => block.dark)!.values;
+
+  it("finds the light block and the two dark blocks, which agree", () => {
+    expect(blocks.map((block) => block.dark)).toEqual([false, true, true]);
+    expect(blocks[1]!.values).toEqual(blocks[2]!.values);
+  });
+
   it("lists every custom property of the theme", () => {
-    // The `--ft-*` declared in the theme blocks of the stylesheet: light, dark with the system, and
-    // dark on request. The properties the stylesheet sets elsewhere for itself are not the app's to set.
-    const css = read("./style.css");
-    const themeBlock =
-      /:where\(\.ft-root(?::not\(\[data-ft-theme="light"\]\)|\[data-ft-theme="dark"\])?\)\s*\{([^}]*)\}/g;
-    const blocks = [...css.matchAll(themeBlock)].map((match) => match[1]!);
-    expect(blocks).toHaveLength(3);
-    const declared = blocks.flatMap((block) => [...block.matchAll(/(--ft-[\w-]+)\s*:/g)].map((match) => match[1]!));
+    const declared = new Set([...light.keys(), ...dark.keys()]);
     const listed = firstColumn(section("Theming"));
-    expect([...new Set(listed)].sort()).toEqual([...new Set(declared)].sort());
+    expect([...new Set(listed)].sort()).toEqual([...declared].sort());
     expect(listed).toHaveLength(new Set(listed).size);
+  });
+
+  it("gives each one its light and dark values", () => {
+    // Columns: property, what it sets, light, dark; "the same" where dark keeps the light value.
+    const shown = Object.fromEntries(
+      tableRows(section("Theming")).map(([name, , lightValue, darkValue]) => [
+        name,
+        { light: lightValue, dark: darkValue },
+      ]),
+    );
+    const names = new Set([...light.keys(), ...dark.keys()]);
+    const declared = Object.fromEntries(
+      [...names].map((name) => [name, { light: light.get(name), dark: dark.get(name) ?? "the same" }]),
+    );
+    expect(shown).toEqual(declared);
   });
 });
 

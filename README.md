@@ -363,15 +363,20 @@ clash with yours.
 
 `style.css` is not in a cascade layer, and CSS outside any layer beats CSS in a layer, whatever the
 specificity. So the tree's defaults beat your layered rules, such as Tailwind v4's utilities: an
-arbitrary property like `[--ft-accent:…]` in `className` loses. Either import the stylesheet into a
-layer, from your CSS instead of from JavaScript:
+arbitrary property like `[--ft-accent:…]` in `className` loses. You can import the stylesheet into a
+layer, from your CSS instead of from JavaScript, after Tailwind's own import:
 
 ```css
+@import "tailwindcss";
 @import "@enikakis99/family-tree/style.css" layer(components);
 ```
 
-or keep your overrides of the tree outside any layer. Once it is in a layer, every rule of yours
-outside one beats the tree's, so a site-wide `a { … }` would restyle the people's links too.
+Layers are ordered by where they first appear, so the tree's import comes second: first, it would
+put `components` before Tailwind's `base`, and Tailwind's reset would beat the tree. Once the
+stylesheet is in a layer, every rule of yours outside one beats the tree's, so a site-wide
+`a { … }` would restyle the people's links too.
+
+Or leave the stylesheet unlayered, and keep your overrides of the tree outside any layer.
 
 ## Languages
 
