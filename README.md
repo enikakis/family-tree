@@ -443,6 +443,9 @@ by its rules.
   Each of its parts (ancestors, siblings, the person, descendants) is a labelled section, the people
   are in nested lists, and the person's name is a heading. Each couple of ancestors is introduced to
   screen readers as whose parents they are ("Pavlos Papadopoulos, parents:").
+- **Headings.** The person's name is an `h2`, and the heading over their spouses ("Spouse" or
+  "Spouses") an `h3`. The levels are fixed, so place the tree where an `h2` fits your page's
+  outline, such as under the page's `h1`.
 - **Decoration stays out of the way.** The lines (an SVG layer), the generation labels in the side
   gutter and the avatars are hidden from screen readers (`aria-hidden`).
 - **The focus follows a move.** After a move, the new person's name takes the keyboard focus, so
