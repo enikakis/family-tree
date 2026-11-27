@@ -362,18 +362,35 @@ The theme sets them with no specificity (in `:where(…)`), so any rule of yours
 wins, in both themes, without `!important`: a class passed through `className`, or a rule for
 `.ft-root`, as long as it is not in a cascade layer (below).
 
+A value of yours holds in both themes. To give the dark theme its own, write the dark rules the way
+the stylesheet does: dark with the system unless `theme="light"`, and dark whenever `theme="dark"`.
+Here `my-tree` is the class passed through `className`:
+
 ```css
 .my-tree {
   --ft-accent: hsl(210 60% 40%);
   --ft-font-display: Georgia, serif;
 }
+@media (prefers-color-scheme: dark) {
+  .my-tree:not([data-ft-theme="light"]) {
+    --ft-accent: hsl(210 60% 65%);
+  }
+}
+.my-tree[data-ft-theme="dark"] {
+  --ft-accent: hsl(210 60% 65%);
+}
 ```
+
+The accent is also a text colour (the person's initials, the half-sibling tag), so give it at least
+4.5:1 contrast with `--ft-bg` and `--ft-muted` in each theme, as these two have. `--ft-accent-fg` is
+the text on the accent; its default, the theme's background, suits an accent like these. A site
+with its own theme variables can set `--ft-accent: var(--brand)` once, on the tree's root, and let
+the page switch `--brand` between its themes, as the demo does.
 
 Set them on the root itself. The theme sets every one there, so a value on an element above it
 (`:root`, `body`) does not reach the tree. The exception is `--ft-font-display`: its default,
 `inherit`, takes the value of an element above that sets it; without one, the name and the initials
-keep the font around the tree. A value of yours holds in both themes, so choose one that reads on
-both backgrounds, or set it per theme in your own rules.
+keep the font around the tree.
 
 Every class the tree uses starts with `ft-`, and so does every custom property, so they do not
 clash with yours.
