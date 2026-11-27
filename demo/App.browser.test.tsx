@@ -437,8 +437,20 @@ describe("your own file", () => {
     await userEvent.click(screen.getByRole("button", { name: "Πίσω στην οικογένεια του δείγματος" }));
     await drawn(screen, "Δήμος Καρύδας");
     expect(location.hash).toBe("#person=I14&compare=I37&lang=el");
-    expect(status(screen).element().textContent).toBe("");
+    expect(status(screen).element().textContent).toBe("Επέστρεψε η οικογένεια του δείγματος.");
     expect(screen.getByRole("button", { name: "Πίσω στην οικογένεια του δείγματος" }).query()).toBeNull();
+  });
+
+  it("back to the sample from the keyboard leaves the focus on the file input and says so", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    (screen.getByRole("button", { name: "Back to the sample family" }).element() as HTMLButtonElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await drawn(screen, "Δήμος Καρύδας");
+    await expect.element(status(screen)).toHaveTextContent("The sample family is back.");
+    expect(document.activeElement).toBe(screen.getByLabelText("GEDCOM file").element());
   });
 
   it("a sample link works after a file was open", async () => {

@@ -209,7 +209,7 @@ export function App(): ReactElement {
     },
     [show],
   );
-  const backToSample = useCallback(() => show(SAMPLE, null), [show]);
+  const backToSample = useCallback(() => show(SAMPLE, { kind: "sampleBack" }), [show]);
   // A file the tree cannot draw: the sample comes back and says so. Nothing from the file is logged.
   const cannotShow = useCallback(() => {
     if (family.fileName !== null) show(SAMPLE, { kind: "cannotShow", name: family.fileName });

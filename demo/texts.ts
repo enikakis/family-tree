@@ -35,6 +35,8 @@ export type DemoTexts = {
   fileLabel: string;
   downloadSample: string;
   backToSample: string;
+  /** Said once the reader has gone back to the sample. */
+  sampleBack: string;
   fileSource: (name: string, count: number) => string;
   loaded: (name: string) => string;
   problems: (count: number) => string;
@@ -81,6 +83,7 @@ export const texts: Record<Lang, DemoTexts> = {
     fileLabel: "GEDCOM file",
     downloadSample: "Download the sample file",
     backToSample: "Back to the sample family",
+    sampleBack: "The sample family is back.",
     fileSource: (name, count) => `${name}: ${count === 1 ? "1 person" : `${count} people`}, read in your browser.`,
     loaded: (name) => `Loaded ${name}. No problems found.`,
     problems: (count) => (count === 1 ? "1 problem found in the file" : `${count} problems found in the file`),
@@ -123,6 +126,7 @@ export const texts: Record<Lang, DemoTexts> = {
     fileLabel: "Αρχείο GEDCOM",
     downloadSample: "Κατέβασε το αρχείο του δείγματος",
     backToSample: "Πίσω στην οικογένεια του δείγματος",
+    sampleBack: "Επέστρεψε η οικογένεια του δείγματος.",
     fileSource: (name, count) =>
       `${name}: ${count === 1 ? "1 πρόσωπο" : `${count} πρόσωπα`}, διαβάστηκε στον browser σου.`,
     loaded: (name) => `Άνοιξε το ${name}. Δεν βρέθηκαν προβλήματα.`,

@@ -1,4 +1,4 @@
-import type { ChangeEvent, ReactElement } from "react";
+import { type ChangeEvent, type ReactElement, useRef } from "react";
 import type { DemoFamily } from "./family";
 import sampleUrl from "./family.ged?url";
 import type { DemoTexts } from "./texts";
@@ -6,8 +6,10 @@ import type { DemoTexts } from "./texts";
 /** How many of a file's problems are listed; the rest are counted. */
 const LISTED_ISSUES = 20;
 
-/** What the status says: which thing happened to which file. */
-export type Status = { kind: "loaded" | "unreadable" | "noPeople" | "cannotShow"; name: string };
+/** What the status says: which thing happened to which file, or that the sample is back. */
+export type Status =
+  | { kind: "loaded" | "unreadable" | "noPeople" | "cannotShow"; name: string }
+  | { kind: "sampleBack" };
 
 type Props = {
   texts: DemoTexts;
@@ -20,9 +22,15 @@ type Props = {
 
 /** "Try your own tree": opening a GEDCOM file, its problems, and the way back to the sample. */
 export function OwnFile({ texts: t, family, status, onFile, onBack }: Props): ReactElement {
+  const input = useRef<HTMLInputElement>(null);
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     if (file) onFile(file, event.currentTarget);
+  };
+  // The button goes away with the file: the focus moves to the file input, not to the page.
+  const back = () => {
+    onBack();
+    input.current?.focus();
   };
   const issues = status?.kind === "loaded" ? family.issues : [];
   return (
@@ -32,13 +40,13 @@ export function OwnFile({ texts: t, family, status, onFile, onBack }: Props): Re
       <div className="own-controls">
         <label className="own-file">
           <span>{t.fileLabel}</span>
-          <input type="file" accept=".ged,.GED,text/plain" onChange={change} />
+          <input ref={input} type="file" accept=".ged,.GED,text/plain" onChange={change} />
         </label>
         <a href={sampleUrl} download="karydas.ged">
           {t.downloadSample}
         </a>
         {family.fileName !== null && (
-          <button type="button" onClick={onBack}>
+          <button type="button" onClick={back}>
             {t.backToSample}
           </button>
         )}
@@ -47,6 +55,8 @@ export function OwnFile({ texts: t, family, status, onFile, onBack }: Props): Re
       <div role="status" className="own-status">
         {status === null ? null : issues.length > 0 ? (
           <h3>{t.problems(issues.length)}</h3>
+        ) : status.kind === "sampleBack" ? (
+          <p>{t.sampleBack}</p>
         ) : (
           <p className={status.kind === "loaded" ? undefined : "problem"}>{t[status.kind](status.name)}</p>
         )}
