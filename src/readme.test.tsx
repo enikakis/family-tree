@@ -139,6 +139,27 @@ describe("the README's card example", () => {
     );
     expect(html).toContain('<p class="ft-bio">Taught at the village school for forty years.</p>');
   });
+
+  it("puts the place after the year", () => {
+    const html = renderToString(
+      renderFocus({
+        id: "nikos",
+        sex: "male",
+        given: "Nikos",
+        surname: "Papadopoulos",
+        born: 1920,
+        birthPlace: "Patras",
+        deathPlace: "Athens",
+      }),
+    );
+    expect(html).toBe(
+      '<dl class="ft-facts"><div><dt>Born</dt><dd>1920, Patras</dd></div><div><dt>Died</dt><dd>Athens</dd></div></dl>',
+    );
+  });
+
+  it("is null when there is nothing to show, so the spouses keep the card's whole width", () => {
+    expect(renderFocus({ id: "nikos", sex: "male", given: "Nikos", surname: "Papadopoulos" })).toBeNull();
+  });
 });
 
 describe("the README's Next.js wrapper", () => {
