@@ -20,7 +20,7 @@ export const readers: PersonFields<Relative> = {
   photo: (person) => person.image,
 };
 
-const href = (id: string) => `/people/${id}`;
+const href = (id: string) => `/people/${encodeURIComponent(id)}`;
 
 type Props = { data: FamilyInput<Relative>; focus: string; onOpen: (id: string) => void };
 

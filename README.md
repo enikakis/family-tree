@@ -170,7 +170,7 @@ export const readers: PersonFields<Relative> = {
   photo: (person) => person.image,
 };
 
-const href = (id: string) => `/people/${id}`;
+const href = (id: string) => `/people/${encodeURIComponent(id)}`;
 
 type Props = { data: FamilyInput<Relative>; focus: string; onOpen: (id: string) => void };
 
@@ -478,8 +478,8 @@ const href = (id: string) => `/people/${encodeURIComponent(id)}`;
 
 /** The id in a person's address, or null on any other page. */
 function idIn(path: string): string | null {
-  const match = /^\/people\/([^/]+)$/.exec(path);
-  return match ? decodeURIComponent(match[1]) : null;
+  const id = /^\/people\/([^/]+)$/.exec(path)?.[1];
+  return id === undefined ? null : decodeURIComponent(id);
 }
 
 // What a server component can pass: data, no functions.
