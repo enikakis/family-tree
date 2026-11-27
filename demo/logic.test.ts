@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { capitalise, parseHash, pickerLabels, preferredLanguage, readTheme, serialiseHash } from "./logic";
+import {
+  capitalise,
+  parseHash,
+  pickerLabels,
+  preferredLanguage,
+  readTheme,
+  resolvePerson,
+  serialiseHash,
+} from "./logic";
 
 describe("the URL hash", () => {
   it("reads the person, the person to compare with and the language", () => {
@@ -74,5 +82,22 @@ describe("the person pickers", () => {
       "Άννα Παπαδοπούλου (1980)",
       "Κώστας Παπαδόπουλος",
     ]);
+  });
+
+  describe("resolving what is typed", () => {
+    const names = new Map(people.map((person) => [person.id, person.name]));
+    const labels = pickerLabels(people);
+
+    it("finds a person by label, or by a label or name typed loosely", () => {
+      expect(resolvePerson("Άννα Παπαδοπούλου (1950) [I2]", labels, names)).toBe("I2");
+      expect(resolvePerson("  άννα παπαδοπούλου (1980) ", labels, names)).toBe("I3");
+      expect(resolvePerson("κώστας  ΠΑΠΑΔΌΠΟΥΛΟΣ", labels, names)).toBe("I4");
+    });
+
+    it("finds no one for an unknown or ambiguous text", () => {
+      expect(resolvePerson("Άννα Παπαδοπούλου", labels, names)).toBeNull();
+      expect(resolvePerson("Μαρία", labels, names)).toBeNull();
+      expect(resolvePerson("  ", labels, names)).toBeNull();
+    });
   });
 });

@@ -70,3 +70,19 @@ export function pickerLabels(people: readonly Listed[]): Map<string, string> {
     }),
   );
 }
+
+/**
+ * The person a picker's text means: an exact label, else the one label or name that matches it
+ * ignoring case and extra spaces. Null when nothing or more than one person matches.
+ */
+export function resolvePerson(text: string, labels: ReadonlyMap<string, string>, names: ReadonlyMap<string, string>) {
+  for (const [id, label] of labels) if (label === text) return id;
+  const wanted = normalise(text);
+  if (!wanted) return null;
+  const matches = new Set<string>();
+  for (const [id, label] of labels) if (normalise(label) === wanted) matches.add(id);
+  for (const [id, name] of names) if (normalise(name) === wanted) matches.add(id);
+  return matches.size === 1 ? [...matches][0]! : null;
+}
+
+const normalise = (text: string) => text.trim().replace(/\s+/g, " ").toLocaleLowerCase();
