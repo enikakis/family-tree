@@ -488,12 +488,13 @@ type Props = { data: FamilyInput<Person>; id: string };
 export function FamilyView({ data, id }: Props) {
   const [focus, setFocus] = useState(id);
 
-  // Back and forward: the address says who is in the middle.
+  // The address says who is in the middle: when the view mounts, and on back and forward.
   useEffect(() => {
     const read = () => {
       const shown = idIn(location.pathname);
       if (shown !== null) setFocus(shown);
     };
+    read();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, []);
@@ -511,9 +512,16 @@ export function FamilyView({ data, id }: Props) {
 Your page, a server component such as `app/people/[id]/page.tsx`, loads the family and renders
 `<FamilyView data={data} id={id} />`. A locale, readers or `renderFocus` go in `FamilyView` too,
 since the page cannot pass them. `onOpen` changes the address with the browser's
-`history.pushState`, which the Next.js router supports, and moves the tree in the same frame, so
-the avatars glide. Back and forward set the person from the address. `router.push` would change the
-route in a React transition, which settles too late for the glide ([Moving around](#moving-around)).
+`history.pushState`, which the Next.js router supports from version 14.1, and moves the tree in the
+same frame, so the avatars glide. When `FamilyView` mounts, and on back and forward, it sets the
+person from the address.
+
+`history.pushState` changes only the address: your page does not run again. Whatever else it
+renders from the id, such as a heading or its metadata (the title), stays on the first person until
+a reload. So keep everything that depends on the person inside `FamilyView`, driven by `focus`, or
+in `renderFocus`. Or navigate with `router.push`, which renders the page for the new person, but
+changes the route in a React transition, which settles too late for the glide
+([Moving around](#moving-around)).
 
 ## The layout without React
 

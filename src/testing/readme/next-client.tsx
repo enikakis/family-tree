@@ -18,12 +18,13 @@ type Props = { data: FamilyInput<Person>; id: string };
 export function FamilyView({ data, id }: Props) {
   const [focus, setFocus] = useState(id);
 
-  // Back and forward: the address says who is in the middle.
+  // The address says who is in the middle: when the view mounts, and on back and forward.
   useEffect(() => {
     const read = () => {
       const shown = idIn(location.pathname);
       if (shown !== null) setFocus(shown);
     };
+    read();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, []);
