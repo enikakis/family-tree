@@ -1,0 +1,155 @@
+import { FamilyTree, type FamilyTreeLocale } from "@enikakis99/family-tree";
+import { el } from "@enikakis99/family-tree/locales/el";
+import { en } from "@enikakis99/family-tree/locales/en";
+import type { GedcomPerson } from "@enikakis99/kinship/gedcom";
+import { type ReactElement, type ReactNode, useCallback, useEffect, useState } from "react";
+import { type DemoFamily, factLine, loadFamily } from "./family";
+import sample from "./family.ged?raw";
+import { type Lang, parseHash, preferredLanguage, serialiseHash } from "./logic";
+import { type DemoTexts, texts } from "./texts";
+
+const REPOSITORY = "https://github.com/enikakis/family-tree";
+const TREE_TEXTS: Record<Lang, FamilyTreeLocale> = { el, en };
+
+/** The invented Karydas family, read once. */
+const SAMPLE = loadFamily(sample, null)!;
+
+/** What the page shows, as the address hash keeps it. */
+type View = { person: string; compare: string; lang: Lang };
+
+/**
+ * The view an address hash asks for: an unknown or missing person (an old link, a typo) takes the
+ * family's start, a missing language the visitor's own.
+ */
+function viewOf(hash: string, family: DemoFamily): View {
+  const asked = parseHash(hash);
+  const known = (id: string | null): id is string => id !== null && family.names.has(id);
+  return {
+    person: known(asked.person) ? asked.person : family.start.person,
+    compare: known(asked.compare) ? asked.compare : family.start.compare,
+    lang: asked.lang ?? preferredLanguage(navigator.languages),
+  };
+}
+
+const sameView = (a: View, b: View) => a.person === b.person && a.compare === b.compare && a.lang === b.lang;
+
+/** The facts in the person's card: birth and death, each a year and a place, when known. */
+function facts(person: GedcomPerson, t: DemoTexts): ReactNode {
+  const rows = [
+    { term: t.born, line: factLine(person.born, person.birthPlace) },
+    { term: t.died, line: factLine(person.died, person.deathPlace) },
+  ].filter((row) => row.line !== null);
+  if (rows.length === 0) return null;
+  return (
+    <dl className="ft-facts">
+      {rows.map(({ term, line }) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{line}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The text with the package names in it (`@enikakis99/…`) as code. */
+function withCode(text: string): ReactNode[] {
+  return text.split(/(@enikakis99\/[\w-]+)/).map((part, i) => (i % 2 === 1 ? <code key={part}>{part}</code> : part));
+}
+
+/** The text with "GitHub" in it as a link to the repository. */
+function withGitHub(text: string): ReactNode {
+  const [before, after] = text.split("GitHub");
+  return (
+    <>
+      {before}
+      <a href={REPOSITORY}>GitHub</a>
+      {after}
+    </>
+  );
+}
+
+/**
+ * The demo page: the family tree around one person, moving around it by the address (every
+ * person is a link with the full hash, so back, forward and new tabs work).
+ */
+export function App(): ReactElement {
+  const [family] = useState(SAMPLE);
+  const [view, setView] = useState(() => viewOf(location.hash, family));
+  const { person, compare, lang } = view;
+  const t = texts[lang];
+  const name = family.names.get(person) ?? person;
+  // The sample's names are Greek: marked so, screen readers read them in Greek and browsers hyphenate
+  // them as Greek in either language. A visitor's file may be in any language.
+  const nameLang = family.fileName === null ? "el" : undefined;
+
+  // The address says what the page shows: read on start, after back and forward, and when the
+  // reader edits it. What it gets wrong is corrected in place, without a new history entry.
+  useEffect(() => {
+    const read = () => {
+      const next = viewOf(location.hash, family);
+      const hash = serialiseHash(next);
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+      setView((current) => (sameView(current, next) ? current : next));
+    };
+    read();
+    window.addEventListener("popstate", read);
+    window.addEventListener("hashchange", read);
+    return () => {
+      window.removeEventListener("popstate", read);
+      window.removeEventListener("hashchange", read);
+    };
+  }, [family]);
+
+  // Only the invented sample's names go in the title: a visitor's file stays out of tabs and history.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = family.fileName === null ? t.docTitle(name) : t.docTitleOwn;
+  }, [lang, t, family, name]);
+
+  // The same between moves, so the tree is not drawn again for nothing.
+  const href = useCallback((id: string) => serialiseHash({ person: id, compare, lang }), [compare, lang]);
+  const renderFocus = useCallback((shown: GedcomPerson) => facts(shown, t), [t]);
+  // Opening someone is a new history entry, so the back button returns to the one before.
+  const onOpen = useCallback(
+    (id: string) => {
+      history.pushState(null, "", href(id));
+      setView((current) => ({ ...current, person: id }));
+    },
+    [href],
+  );
+
+  return (
+    <>
+      <header className="masthead">
+        <h1>{t.title}</h1>
+        <p className="lead">{t.lead}</p>
+        <p className="about">
+          {withCode(t.about)} <a href={REPOSITORY}>{t.source}</a>.
+        </p>
+      </header>
+
+      <main>
+        <div className="column">
+          <p className="source">{t.sampleSource}</p>
+        </div>
+        <section className="tree" aria-label={t.treeLabel(name)}>
+          <FamilyTree
+            data={family.input}
+            focus={person}
+            href={href}
+            onOpen={onOpen}
+            locale={TREE_TEXTS[lang]}
+            renderFocus={renderFocus}
+            nameLang={nameLang}
+          />
+        </section>
+      </main>
+
+      <footer className="colophon">
+        <p>{t.footer}</p>
+        <p>{withGitHub(t.licence)}</p>
+      </footer>
+    </>
+  );
+}

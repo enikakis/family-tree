@@ -1,0 +1,167 @@
+/* The demo page: the palette and fonts of kinship's demo, a quiet family-archive page. Serif for
+   headings and names, the system sans for everything you operate. No web fonts, no framework. */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #f3f5f1;
+  --sheet: #fbfcfa;
+  --ink: #1d2528;
+  --muted: #56625f;
+  --rule: #d4dad2;
+  --rule-strong: #7f8a84;
+  --accent: #4d5b1e;
+  --accent-ink: #f6f8ee;
+  --danger: #a3261b;
+
+  --serif: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --gutter: 16px;
+  --measure: 38rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121718;
+    --sheet: #182022;
+    --ink: #e2e7e1;
+    --muted: #9ba8a3;
+    --rule: #2b3537;
+    --rule-strong: #6a7875;
+    --accent: #b8c67c;
+    --accent-ink: #182006;
+    --danger: #f0a294;
+  }
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem / 1.55 var(--sans);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* No specificity, so the tree's own focus styles win inside it. */
+:where(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---- The page's column ------------------------------------------------------------------- */
+
+.masthead,
+.column,
+.colophon {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.masthead {
+  padding-block: 3rem 1.5rem;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 9vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+.lead {
+  margin: 1rem 0 0;
+  max-width: var(--measure);
+  font-family: var(--serif);
+  font-size: clamp(1.1875rem, 2.6vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.about {
+  margin: 0.75rem 0 0;
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.source {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* ---- The tree ---------------------------------------------------------------------------- */
+
+/* Wider than the column: the more room the tree has, the more generations of ancestors fit. */
+.tree {
+  margin-top: 1rem;
+  padding-inline: var(--gutter);
+}
+
+/* The tree in the page's colours and fonts, through its custom properties: its own theme rules have
+   no specificity, so this rule wins in light and dark alike. */
+.ft-root {
+  --ft-bg: var(--sheet);
+  --ft-accent: var(--accent);
+  --ft-accent-fg: var(--accent-ink);
+  --ft-font-display: var(--serif);
+  max-width: 100rem;
+  margin-inline: auto;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+
+/* ---- Colophon ---------------------------------------------------------------------------- */
+
+.colophon {
+  margin-top: 3rem;
+  padding-block: 1rem 3rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.colophon p {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.colophon p + p {
+  margin-top: 0.5rem;
+}
