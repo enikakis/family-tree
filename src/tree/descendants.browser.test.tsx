@@ -123,8 +123,8 @@ describe("the descendants", () => {
   });
 
   it("long co-parent names in branching sub-captions stay in their columns", async () => {
-    // Antonis has children with two co-parents with long given names (words that cannot break), next to four siblings with
-    // children, so that each sub-caption's column is narrow.
+    // Antonis has children with two co-parents with long given names (words that cannot break), next
+    // to four siblings with children, so that each sub-caption's column is narrow.
     const data: FamilyInput<TestPerson, TestUnion> = {
       people: [
         person("yiannis", "Γιάννης", "male", 1862),
