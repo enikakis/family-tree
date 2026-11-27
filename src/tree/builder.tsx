@@ -78,7 +78,7 @@ export function createBuilder<P extends Person, U extends UnionRecord>(input: Bu
           className={cx("ft-avatar", show.living(someone) && "ft-living", className)}
           data-k={dataKey}
           aria-hidden
-          // The class lets the styles time this tree's transitions and leave the app's own alone.
+          // The class lets the stylesheet time the avatars' glide without touching the app's own view transitions.
           style={name ? { viewTransitionName: name, viewTransitionClass: "ft-person" } : undefined}
         >
           <AvatarFace photo={show.photo(someone)} initials={show.initials(someone)} />

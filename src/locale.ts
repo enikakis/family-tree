@@ -21,13 +21,16 @@ export type FamilyTreeLocale = {
   /** Shown: the label on that parent's mark, in full-size cards ("Ancestors"). */
   moreAncestorsShort: string;
   /**
-   * Shown: the caption of the siblings on one side when their order is not known for everyone
-   * there; screen readers: the name of the siblings' part.
+   * Shown: the caption of a side not called older or younger: the only side with siblings, or a
+   * right side where someone's order is not known. Screen readers: the name of the siblings' part.
    */
   siblings: string;
-  /** Shown: the caption above the older siblings, on the left. */
+  /** Shown: the caption above the older siblings, on the left, when there are siblings on the right too. */
   olderSiblings: string;
-  /** Shown: the caption above the younger siblings, on the right. */
+  /**
+   * Shown: the caption above the younger siblings, on the right, when there are older siblings on
+   * the left and the order of everyone on the right is known.
+   */
   youngerSiblings: string;
   /** Shown: the tag on a half-sibling's card. */
   halfSibling: string;

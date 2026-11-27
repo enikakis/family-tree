@@ -7,8 +7,8 @@ import type { Builder } from "./builder";
 
 /**
  * The siblings, branching off the parents' trunk: the older ones on the left, the younger on the
- * right, followed by those whose order is unknown. A side is called «older» or «younger» only
- * when that is known for everyone on it.
+ * right, followed by those whose order is unknown. The sides are called «older» and «younger»
+ * only when there are siblings on both, and the right one only when everyone's order there is known.
  */
 export function siblings<P extends Person, U extends UnionRecord>(builder: Builder<P, U>): ReactNode {
   const { family, person, t } = builder;
