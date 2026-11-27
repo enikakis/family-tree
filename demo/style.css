@@ -396,6 +396,6 @@ code {
   font: 600 1rem / 1.4 var(--sans);
 }
 
-.own-status ul {
+.issues ul {
   padding-inline-start: 1.25rem;
 }

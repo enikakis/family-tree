@@ -3,6 +3,9 @@ import type { DemoFamily } from "./family";
 import sampleUrl from "./family.ged?url";
 import type { DemoTexts } from "./texts";
 
+/** How many of a file's problems are listed; the rest are counted. */
+const LISTED_ISSUES = 20;
+
 /** What the status says: which thing happened to which file. */
 export type Status = { kind: "loaded" | "unreadable" | "noPeople" | "cannotShow"; name: string };
 
@@ -40,22 +43,26 @@ export function OwnFile({ texts: t, family, status, onFile, onBack }: Props): Re
           </button>
         )}
       </div>
+      {/* Only the one-sentence summary is announced: the list after it may be long. */}
       <div role="status" className="own-status">
         {status === null ? null : issues.length > 0 ? (
-          <div className="issues">
-            <h3>{t.problems(issues.length)}</h3>
-            <p>{t.problemsNote}</p>
-            {/* kinship's messages are English only. */}
-            <ul lang="en">
-              {issues.map((issue, i) => (
-                <li key={i}>{issue.message}</li>
-              ))}
-            </ul>
-          </div>
+          <h3>{t.problems(issues.length)}</h3>
         ) : (
           <p className={status.kind === "loaded" ? undefined : "problem"}>{t[status.kind](status.name)}</p>
         )}
       </div>
+      {issues.length > 0 && (
+        <div className="issues">
+          <p>{t.problemsNote}</p>
+          {/* kinship's messages are English only. */}
+          <ul lang="en">
+            {issues.slice(0, LISTED_ISSUES).map((issue, i) => (
+              <li key={i}>{issue.message}</li>
+            ))}
+          </ul>
+          {issues.length > LISTED_ISSUES && <p>{t.moreProblems(issues.length - LISTED_ISSUES)}</p>}
+        </div>
+      )}
     </section>
   );
 }

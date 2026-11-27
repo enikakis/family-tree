@@ -337,6 +337,9 @@ async function upload(screen: Screen, file: File): Promise<void> {
 
 const status = (screen: Screen) => screen.getByRole("status");
 
+/** The "Try your own tree" section: the file input, the status, and a file's problems. */
+const ownSection = (screen: Screen) => screen.getByRole("region", { name: "Try your own tree" });
+
 describe("your own file", () => {
   it("opens a visitor's file on its start person", async () => {
     const screen = open("#lang=en");
@@ -379,12 +382,29 @@ describe("your own file", () => {
     );
     await upload(screen, gedFile(text));
     await expect.element(status(screen)).toHaveTextContent(/\d+ problems? found in the file/);
-    await expect.element(status(screen)).toHaveTextContent("Links that cannot be used are skipped");
-    const items = status(screen).element().querySelectorAll("li");
+    await expect.element(ownSection(screen)).toHaveTextContent("Links that cannot be used are skipped");
+    const items = ownSection(screen).element().querySelectorAll("li");
     expect(items.length).toBeGreaterThan(0);
     for (const item of items) expect(item.closest("[lang]")?.getAttribute("lang")).toBe("en");
     // The tree still shows.
     expect(screen.container.querySelector("[data-focus]")).not.toBeNull();
+  });
+
+  it("lists at most 20 problems, after a status that only sums them up", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    // A father and his son, and links to 25 children the file does not have: one problem each.
+    const lines = ["0 HEAD", "1 CHAR UTF-8"];
+    lines.push("0 @P1@ INDI", "1 NAME Νίκος /Παπαδόπουλος/", "1 SEX M");
+    lines.push("0 @P2@ INDI", "1 NAME Γιώργος /Παπαδόπουλος/", "1 SEX M");
+    lines.push("0 @F1@ FAM", "1 HUSB @P1@", "1 CHIL @P2@");
+    for (let i = 1; i <= 25; i++) lines.push(`1 CHIL @X${i}@`);
+    lines.push("0 TRLR");
+    await upload(screen, gedFile(lines.join("\n")));
+    await expect.element(status(screen)).toHaveTextContent("25 problems found in the file");
+    expect(status(screen).element().textContent).toBe("25 problems found in the file");
+    expect(ownSection(screen).element().querySelectorAll("li")).toHaveLength(20);
+    await expect.element(screen.getByText("and 5 more")).toBeVisible();
   });
 
   it("a file without people keeps the family", async () => {

@@ -39,6 +39,8 @@ export type DemoTexts = {
   loaded: (name: string) => string;
   problems: (count: number) => string;
   problemsNote: string;
+  /** After the first problems listed: how many more the file has. */
+  moreProblems: (count: number) => string;
   unreadable: (name: string) => string;
   noPeople: (name: string) => string;
   cannotShow: (name: string) => string;
@@ -83,6 +85,7 @@ export const texts: Record<Lang, DemoTexts> = {
     loaded: (name) => `Loaded ${name}. No problems found.`,
     problems: (count) => (count === 1 ? "1 problem found in the file" : `${count} problems found in the file`),
     problemsNote: "Links that cannot be used are skipped, so parts of the tree may look odd until the file is fixed.",
+    moreProblems: (count) => `and ${count} more`,
     unreadable: (name) => `${name} could not be read. Try opening it again.`,
     noPeople: (name) => `No people found in ${name}. Is it a GEDCOM file?`,
     cannotShow: (name) => `${name} could not be shown, so the sample family is back.`,
@@ -126,6 +129,7 @@ export const texts: Record<Lang, DemoTexts> = {
     problems: (count) => (count === 1 ? "1 πρόβλημα στο αρχείο" : `${count} προβλήματα στο αρχείο`),
     problemsNote:
       "Οι σύνδεσμοι που δεν μπορούν να χρησιμοποιηθούν παραλείπονται, οπότε κάποια σημεία του δέντρου μπορεί να φαίνονται παράξενα μέχρι να διορθωθεί το αρχείο.",
+    moreProblems: (count) => `και ${count} ακόμη`,
     unreadable: (name) => `Το ${name} δεν διαβάστηκε. Δοκίμασε να το ανοίξεις ξανά.`,
     noPeople: (name) => `Δεν βρέθηκαν πρόσωπα στο ${name}. Είναι αρχείο GEDCOM;`,
     cannotShow: (name) => `Το ${name} δεν μπόρεσε να εμφανιστεί, οπότε επέστρεψε η οικογένεια του δείγματος.`,
