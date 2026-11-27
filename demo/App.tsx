@@ -1,16 +1,22 @@
 import { FamilyTree, type FamilyTreeLocale } from "@enikakis99/family-tree";
 import { el } from "@enikakis99/family-tree/locales/el";
 import { en } from "@enikakis99/family-tree/locales/en";
+import type { KinshipLocale } from "@enikakis99/kinship";
 import type { GedcomPerson } from "@enikakis99/kinship/gedcom";
+import { el as kinshipEl } from "@enikakis99/kinship/locales/el";
+import { en as kinshipEn } from "@enikakis99/kinship/locales/en";
 import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { type DemoFamily, factLine, loadFamily } from "./family";
+import { FocusCard } from "./FocusCard";
+import { type DemoFamily, loadFamily, relationView } from "./family";
 import sample from "./family.ged?raw";
 import { type Lang, parseHash, preferredLanguage, readTheme, serialiseHash, type Theme } from "./logic";
+import { PersonPicker } from "./PersonPicker";
 import { LanguageSwitch, ThemeSwitch } from "./Switches";
-import { type DemoTexts, texts } from "./texts";
+import { texts } from "./texts";
 
 const REPOSITORY = "https://github.com/enikakis/family-tree";
 const TREE_TEXTS: Record<Lang, FamilyTreeLocale> = { el, en };
+const KINSHIP_TEXTS: Record<Lang, KinshipLocale> = { el: kinshipEl, en: kinshipEn };
 const THEME_KEY = "family-tree-demo:theme";
 
 /** The invented Karydas family, read once. */
@@ -50,25 +56,6 @@ function storeTheme(theme: Theme): void {
   } catch {
     // Storage refused (a private window, blocked site data): the theme lasts for this visit.
   }
-}
-
-/** The facts in the person's card: birth and death, each a year and a place, when known. */
-function facts(person: GedcomPerson, t: DemoTexts): ReactNode {
-  const rows = [
-    { term: t.born, line: factLine(person.born, person.birthPlace) },
-    { term: t.died, line: factLine(person.died, person.deathPlace) },
-  ].filter((row) => row.line !== null);
-  if (rows.length === 0) return null;
-  return (
-    <dl className="ft-facts">
-      {rows.map(({ term, line }) => (
-        <div key={term}>
-          <dt>{term}</dt>
-          <dd>{line}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 /** The text with the package names in it (`@enikakis99/…`) as code. */
@@ -139,7 +126,28 @@ export function App(): ReactElement {
 
   // The same between moves, so the tree is not drawn again for nothing.
   const href = useCallback((id: string) => serialiseHash({ person: id, compare, lang }), [compare, lang]);
-  const renderFocus = useCallback((shown: GedcomPerson) => facts(shown, t), [t]);
+  // Another compare person is the same place, so it replaces the history entry.
+  const changeCompare = useCallback(
+    (id: string) => {
+      history.replaceState(null, "", serialiseHash({ person, compare: id, lang }));
+      setView((current) => ({ ...current, compare: id }));
+    },
+    [person, lang],
+  );
+  const compareName = family.names.get(compare) ?? compare;
+  const renderFocus = useCallback(
+    (shown: GedcomPerson) => (
+      <FocusCard
+        person={shown}
+        compareName={compareName}
+        relation={relationView(family, compare, shown.id, KINSHIP_TEXTS[lang], lang)}
+        lang={lang}
+        texts={t}
+        onCompare={shown.id === compare ? null : () => changeCompare(shown.id)}
+      />
+    ),
+    [family, compare, compareName, lang, t, changeCompare],
+  );
   // Opening someone is a new history entry, so the back button returns to the one before.
   const onOpen = useCallback(
     (id: string) => {
@@ -170,6 +178,31 @@ export function App(): ReactElement {
         <div className="switches">
           <LanguageSwitch texts={t} value={lang} onChange={changeLanguage} />
           <ThemeSwitch texts={t} value={theme} onChange={changeTheme} />
+        </div>
+        <div className="pickers">
+          <PersonPicker
+            label={t.personLabel}
+            error={t.pickFromList}
+            listId="family-people"
+            value={person}
+            labels={family.labels}
+            names={family.names}
+            onPick={onOpen}
+          />
+          <PersonPicker
+            label={t.compareLabel}
+            error={t.pickFromList}
+            listId="family-people"
+            value={compare}
+            labels={family.labels}
+            names={family.names}
+            onPick={changeCompare}
+          />
+          <datalist id="family-people">
+            {[...family.labels.values()].map((label) => (
+              <option key={label} value={label} />
+            ))}
+          </datalist>
         </div>
       </header>
 

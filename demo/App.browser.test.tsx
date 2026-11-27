@@ -125,6 +125,14 @@ describe("the switches", () => {
     expect(location.hash).toBe("#person=I14&compare=I37&lang=el");
     await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
     await expect.element(screen.getByRole("heading", { level: 1, name: "Οικογενειακό δέντρο" })).toBeVisible();
+    // The card's texts switch too, and the people's links keep the new language.
+    const card = () => screen.container.querySelector<HTMLElement>("[data-focus]")!;
+    await expect.poll(() => card().textContent).toContain("Γέννηση");
+    expect(card().textContent).toContain("Συγγένεια με: Λέων Καρύδας");
+    expect(card().textContent).toContain("Παππούς");
+    expect(screen.container.querySelector('a[data-person="I5"]')!.getAttribute("href")).toBe(
+      "#person=I5&compare=I37&lang=el",
+    );
   });
 
   it("the theme switch sets the tree's theme and remembers it", async () => {
@@ -169,6 +177,88 @@ describe("the whole page", () => {
     // axe cannot see through an SVG, so it leaves the contrast of the text over the lines' layer
     // unchecked. That layer is transparent but for the lines: without it, the text must pass too.
     screen.container.querySelector<SVGSVGElement>("svg.ft-links")!.style.display = "none";
+    expect(await violations()).toEqual([]);
+  });
+});
+
+/** The text field of a picker, found by its label. */
+const picker = (screen: Screen, label: string) => screen.getByLabelText(label);
+
+/** Types a text into a picker and commits it (Enter fires `change`). */
+async function typeInto(screen: Screen, label: string, text: string): Promise<void> {
+  await userEvent.fill(picker(screen, label), text);
+  await userEvent.keyboard("{Enter}");
+}
+
+/** The card of the person in the middle. */
+const card = (screen: Screen) => screen.container.querySelector<HTMLElement>("[data-focus]")!;
+
+describe("how two people are related", () => {
+  it("the card says how Δήμος is related to Λέων", async () => {
+    const screen = open("#lang=el");
+    await drawn(screen, "Δήμος Καρύδας");
+    await expect.poll(() => card(screen).textContent).toContain("Συγγένεια με: Λέων Καρύδας");
+    expect(card(screen).textContent).toContain("Παππούς");
+    expect(card(screen).textContent).toContain("Συγγένεια εξ αίματος σε ευθεία γραμμή, 2ου βαθμού");
+  });
+
+  it("a couple who are also cousins", async () => {
+    const screen = open("#person=I17&compare=I14&lang=en");
+    await drawn(screen, "Ρέα Βλαστού");
+    await expect.poll(() => card(screen).textContent).toContain("Wife");
+    expect(card(screen).textContent).toContain("Also: Second cousin");
+    expect(card(screen).textContent).not.toMatch(/degree/i);
+  });
+
+  it("picking the compare person", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await typeInto(screen, "Relationships to", "Βασίλης Καρύδας (1909)");
+    await expect.poll(() => card(screen).textContent).toContain("Relationship to Βασίλης Καρύδας");
+    expect(card(screen).textContent).toContain("Son");
+    expect(location.hash).toBe("#person=I14&compare=I5&lang=en");
+  });
+
+  it("an unknown name in a picker says so", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await typeInto(screen, "Relationships to", "Κανείς");
+    await expect.element(screen.getByRole("alert")).toHaveTextContent("Pick a name from the list.");
+    expect(heading(screen, "Δήμος Καρύδας").element()).toBeTruthy();
+    expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
+  });
+
+  it("picking the person moves the tree", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await typeInto(screen, "Person in the middle", "Λέων Καρύδας (1996)");
+    await expect.element(heading(screen, "Λέων Καρύδας")).toBeVisible();
+    expect(location.hash).toBe("#person=I37&compare=I37&lang=en");
+    await expect.poll(() => card(screen).textContent).toContain("Everyone is compared with this person.");
+  });
+
+  it("compare everyone with this person", async () => {
+    const screen = open("#person=I5&lang=en");
+    await drawn(screen, "Βασίλης Καρύδας");
+    await userEvent.click(screen.getByRole("button", { name: "Compare everyone with this person" }));
+    expect(location.hash).toBe("#person=I5&compare=I5&lang=en");
+    await expect.element(picker(screen, "Relationships to")).toHaveValue("Βασίλης Καρύδας (1909)");
+    expect(card(screen).querySelector("button")).toBeNull();
+  });
+
+  it("an unknown compare in the hash takes the start", async () => {
+    const screen = open("#person=I5&compare=I999&lang=en");
+    await drawn(screen, "Βασίλης Καρύδας");
+    expect(location.hash).toBe("#person=I5&compare=I37&lang=en");
+    await expect.element(picker(screen, "Relationships to")).toHaveValue("Λέων Καρύδας (1996)");
+  });
+
+  it("a long relation fits a 360px phone", async () => {
+    await page.viewport(360, 4000);
+    const screen = open("#person=I38&compare=I31&lang=el");
+    await expect.poll(() => card(screen)).not.toBeNull();
+    await expect.poll(() => card(screen).textContent).toContain("Κόρη της τρίτης εξαδέλφης");
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(await violations()).toEqual([]);
   });
 });
