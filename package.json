@@ -99,6 +99,8 @@
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsup",
     "check:package": "publint && attw --pack . --exclude-entrypoints style.css",
     "test:dist": "node scripts/smoke-dist.mjs",
+    "demo": "vite --config demo/vite.config.ts",
+    "demo:build": "vite build --config demo/vite.config.ts",
     "prepublishOnly": "npm run test:unit && npm run build && npm run check:package && npm run test:dist"
   },
   "engines": {
@@ -133,6 +135,7 @@
     "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^5.9.3",
+    "vite": "^7.3.8",
     "vitest": "^3.2.7",
     "vitest-browser-react": "1.0.1"
   },

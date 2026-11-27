@@ -1,6 +1,15 @@
 {
+  // The demo runs in the browser. It imports the package by its name, from the source in ../src as
+  // its Vite config does; demo/vite.config.ts and demo/aliases.ts run in Node and are checked by
+  // tsconfig.test.json instead.
   "extends": "../tsconfig.json",
-  "compilerOptions": { "types": ["vite/client"] },
+  "compilerOptions": {
+    "types": ["vite/client", "@vitest/browser/providers/playwright"],
+    "paths": {
+      "@enikakis99/family-tree": ["../src/index.ts"],
+      "@enikakis99/family-tree/locales/*": ["../src/locales/*.ts"]
+    }
+  },
   "include": ["."],
-  "exclude": ["dist", "vite.config.ts"]
+  "exclude": ["dist", "vite.config.ts", "aliases.ts"]
 }

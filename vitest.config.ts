@@ -1,8 +1,10 @@
 import { configDefaults, defineConfig } from "vitest/config";
+import { aliases } from "./demo/aliases";
 
 /*
- * Two projects: `unit` runs in Node (the layout, the texts, rendering on the server); `browser`
- * runs the component in Chromium through Playwright, where it can measure and lay out.
+ * Two projects: `unit` runs in Node (the layout, the texts, rendering on the server, the demo's
+ * logic); `browser` runs the component and the demo page in Chromium through Playwright, where they
+ * can measure and lay out.
  */
 export default defineConfig({
   test: {
@@ -16,6 +18,8 @@ export default defineConfig({
         },
       },
       {
+        // The demo imports the package by its name, as its Vite config resolves it.
+        resolve: { alias: aliases },
         // Bundled before the first test: found mid-run, they would reload the page and load React twice.
         optimizeDeps: {
           include: [
@@ -25,11 +29,15 @@ export default defineConfig({
             "react-dom/client",
             "vitest-browser-react",
             "axe-core",
+            "@enikakis99/kinship",
+            "@enikakis99/kinship/gedcom",
+            "@enikakis99/kinship/locales/el",
+            "@enikakis99/kinship/locales/en",
           ],
         },
         test: {
           name: "browser",
-          include: ["src/**/*.browser.test.tsx"],
+          include: ["src/**/*.browser.test.tsx", "demo/**/*.browser.test.tsx"],
           browser: {
             enabled: true,
             provider: "playwright",
