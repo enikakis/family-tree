@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { createDisplay } from "./display";
+import type { FamilyTreeProps, Person } from "./index";
 import { en } from "./locales/en";
 import { FamilyView } from "./testing/readme/next-client";
 import { readers } from "./testing/readme/own-fields";
@@ -47,6 +48,13 @@ function firstColumn(text: string): string[] {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe("the README's examples", () => {
+  it("are the files in src/testing/readme/, one tsx block each", () => {
+    const files = readdirSync(new URL("./testing/readme/", import.meta.url));
+    expect(readme.match(/^```tsx$/gm)).toHaveLength(files.length);
+  });
 });
 
 describe("the README's usage example", () => {
@@ -99,7 +107,8 @@ describe("the README's readers example", () => {
 
 describe("the README's props", () => {
   it("lists every prop in its table, in order", () => {
-    // Mirrors `FamilyTreeProps` in src/tree/FamilyTree.tsx: add a prop there, add it here and in the README.
+    // `FamilyTreeProps` in src/tree/FamilyTree.tsx, in the README's order. Typecheck fails when a
+    // name here is not a prop (`satisfies`), or when a prop is missing here (`Unlisted`).
     const props = [
       "data",
       "focus",
@@ -112,7 +121,9 @@ describe("the README's props", () => {
       "nameLang",
       "theme",
       "className",
-    ];
+    ] as const satisfies readonly (keyof FamilyTreeProps<Person>)[];
+    type Unlisted = Exclude<keyof FamilyTreeProps<Person>, (typeof props)[number]>;
+    expectTypeOf<Unlisted>().toBeNever();
     expect(firstColumn(section("Props"))).toEqual(props);
   });
 });
