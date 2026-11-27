@@ -264,6 +264,38 @@ describe("how two people are related", () => {
   });
 });
 
+// History moves the person; the language and the compared person are the page's settings.
+describe("going back", () => {
+  it("keeps the language picked since", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await userEvent.click(screen.getByRole("link", { name: /^Βασίλης Καρύδας/ }));
+    await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
+    await userEvent.click(screen.getByRole("radio", { name: "Ελληνικά" }));
+    expect(location.hash).toBe("#person=I5&compare=I37&lang=el");
+    history.back();
+    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    await expect.element(screen.getByRole("radio", { name: "Ελληνικά" })).toBeChecked();
+    await expect.poll(() => captions(screen)).toContain("Γονείς");
+    expect(location.hash).toBe("#person=I14&compare=I37&lang=el");
+  });
+
+  it("keeps the person compared with since", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await userEvent.click(screen.getByRole("link", { name: /^Βασίλης Καρύδας/ }));
+    await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Compare everyone with this person" }));
+    expect(location.hash).toBe("#person=I5&compare=I5&lang=en");
+    history.back();
+    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    await expect.poll(() => card(screen).textContent).toContain("Relationship to Βασίλης Καρύδας");
+    expect(card(screen).textContent).toContain("Son");
+    expect(location.hash).toBe("#person=I14&compare=I5&lang=en");
+    await expect.element(picker(screen, "Relationships to")).toHaveValue("Βασίλης Καρύδας (1909)");
+  });
+});
+
 /** A GEDCOM file of a few people: `people` are [id, name, sex] (name and sex may be left out), `families` [husband, wife, ...children]. */
 function ged(people: [string, string | null, string | null][], families: string[][]): string {
   const lines = ["0 HEAD", "1 CHAR UTF-8"];

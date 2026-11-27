@@ -29,15 +29,20 @@ type View = { person: string; compare: string; lang: Lang };
 
 /**
  * The view an address hash asks for: an unknown or missing person (an old link, a typo) takes the
- * family's start, a missing language the visitor's own.
+ * family's start, a missing language the visitor's own. The page's first read takes all three from
+ * the hash. Later reads (back, forward, an edited address) are given the `current` view and take
+ * only the person: the compared person and the language are the page's settings, not places in
+ * history. A compared person the family does not have (for a moment after another family is
+ * shown) takes the family's start as well.
  */
-function viewOf(hash: string, family: DemoFamily): View {
+function viewOf(hash: string, family: DemoFamily, current?: View): View {
   const asked = parseHash(hash);
   const known = (id: string | null): id is string => id !== null && family.names.has(id);
+  const compare = current === undefined ? asked.compare : current.compare;
   return {
     person: known(asked.person) ? asked.person : family.start.person,
-    compare: known(asked.compare) ? asked.compare : family.start.compare,
-    lang: asked.lang ?? preferredLanguage(navigator.languages),
+    compare: known(compare) ? compare : family.start.compare,
+    lang: current?.lang ?? asked.lang ?? preferredLanguage(navigator.languages),
   };
 }
 
@@ -96,11 +101,19 @@ export function App(): ReactElement {
   // them as Greek in either language. A visitor's file may be in any language.
   const nameLang = family.fileName === null ? "el" : undefined;
 
-  // The address says what the page shows: read on start, after back and forward, and when the
-  // reader edits it. What it gets wrong is corrected in place, without a new history entry.
+  // The view on show, for the address reads below; kept after each render, never during one.
+  const currentView = useRef(view);
+  useLayoutEffect(() => {
+    currentView.current = view;
+  }, [view]);
+
+  // The address says who is in the middle: read on start, after back and forward, and when the
+  // reader edits it. Only the first read (in useState above) takes the compared person and the
+  // language from it too; later ones keep the page's own and write them into the entry. What the
+  // address gets wrong or leaves out is set in place, without a new history entry.
   useEffect(() => {
     const read = () => {
-      const next = viewOf(location.hash, family);
+      const next = viewOf(location.hash, family, currentView.current);
       const hash = serialiseHash(next);
       if (location.hash !== hash) history.replaceState(null, "", hash);
       setView((current) => (sameView(current, next) ? current : next));
