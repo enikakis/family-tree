@@ -13,10 +13,10 @@ import { openGliding, transitionNames, useFocusRevealed, useMoveAfterOpen } from
 /**
  * The props of `FamilyTree`.
  *
- * Keep `data`, `href`, `person`, `union` and `renderFocus` the same between renders: define them at
- * module level, or make them with `useMemo` and `useCallback`. New ones on every render of your
- * component make the tree index the family again (`data`, `person`, `union`) and redraw its cards
- * and lines each time.
+ * Keep `data`, `href`, `locale`, `person`, `union` and `renderFocus` the same between renders:
+ * define them at module level, or make them with `useMemo` and `useCallback`. New ones on every
+ * render of your component make the tree index the family again (`data`, `person`, `union`) and
+ * redraw its cards and lines each time.
  */
 export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecord> = {
   /** Your people, parent links and marriages, in kinship's shape. */
@@ -41,7 +41,10 @@ export type FamilyTreeProps<P extends Person, U extends UnionRecord = UnionRecor
    * anything else that settles later. Whatever it returns is ignored.
    */
   onOpen?: (id: string) => void;
-  /** The tree's texts. Default: English. */
+  /**
+   * The tree's texts. Default: English. Keep the same object between renders: a new one redraws
+   * the tree.
+   */
   locale?: FamilyTreeLocale;
   /**
    * Readers for your person shape (name, years, photo…). Keep the same object between renders: a

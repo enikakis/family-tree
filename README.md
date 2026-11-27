@@ -93,9 +93,9 @@ make the links work, read the address too ([Moving around](#moving-around)).
 Import `@enikakis99/family-tree/style.css` once, anywhere in your app. The tree's layout, colours
 and themes are all in that one stylesheet: without it, the tree is unstyled HTML.
 
-Keep `data`, `href`, `person`, `union` and `renderFocus` the same from one render to the next:
-define them at module level, as here, or make them with `useMemo` and `useCallback`. New ones on
-every render make the tree redraw its cards and lines each time, and new `data`, `person` or
+Keep `data`, `href`, `locale`, `person`, `union` and `renderFocus` the same from one render to the
+next: define them at module level, as here, or make them with `useMemo` and `useCallback`. New ones
+on every render make the tree redraw its cards and lines each time, and new `data`, `person` or
 `union` make it index the family again.
 
 The tree takes the width of its container, never the width of its content: it sets
@@ -214,10 +214,10 @@ What it reads and what it skips is in
 | `theme` | `"light" \| "dark"` | follows the system | Light or dark ([Theming](#theming)). |
 | `className` | `string` | none | Classes added to the root element. |
 
-`P` and `U` are your person and union types, inferred from `data`. Keep `data`, `href`, `person`,
-`union` and `renderFocus` the same between renders ([Usage](#usage)). The root entry exports the
-types: `FamilyTreeProps`, `FamilyInput`, `PersonFields`, `UnionFields`, `FamilyTreeLocale`,
-`UnionRecord`, `Person` and `Sex`.
+`P` and `U` are your person and union types, inferred from `data`. Keep `data`, `href`, `locale`,
+`person`, `union` and `renderFocus` the same between renders ([Usage](#usage)). The root entry
+exports the types: `FamilyTreeProps`, `FamilyInput`, `PersonFields`, `UnionFields`,
+`FamilyTreeLocale`, `UnionRecord`, `Person` and `Sex`.
 
 ## Moving around
 
@@ -429,7 +429,8 @@ For another language, write an object of type `FamilyTreeLocale` (from the root 
 is documented in [`src/locale.ts`](src/locale.ts), with where it appears: on the page, or only for
 screen readers. Some are functions, for counts and names: `childCount(3)` is "3 children",
 `childrenWith({ given: "Maria", sex: "female" })` is "Children with Maria". Start from
-`{ ...en, lang: "fr", … }` to keep English for what you have not translated yet.
+`{ ...en, lang: "fr", … }` to keep English for what you have not translated yet. Define it at module
+level, like the data: a new object on every render redraws the tree.
 
 Names stay as given: the texts are translated, the names are not. When the names are in another
 language than the texts, such as Greek names under English texts, set `nameLang` to theirs. It
