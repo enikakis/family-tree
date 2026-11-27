@@ -385,7 +385,8 @@ The accent is also a text colour (the person's initials, the half-sibling tag), 
 4.5:1 contrast with `--ft-bg` and `--ft-muted` in each theme, as these two have. `--ft-accent-fg` is
 the text on the accent; its default, the theme's background, suits an accent like these. A site
 with its own theme variables can set `--ft-accent: var(--brand)` once, on the tree's root, and let
-the page switch `--brand` between its themes, as the demo does.
+the page switch `--brand` between its themes, as the demo does. The demo sets the background, the
+accent and the display font this way, so the screenshot at the top is not the tree's default look.
 
 Set them on the root itself. The theme sets every one there, so a value on an element above it
 (`:root`, `body`) does not reach the tree. The exception is `--ft-font-display`: its default,
