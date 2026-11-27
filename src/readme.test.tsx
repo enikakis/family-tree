@@ -3,7 +3,9 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDisplay } from "./display";
 import { en } from "./locales/en";
+import { FamilyView } from "./testing/readme/next-client";
 import { readers } from "./testing/readme/own-fields";
+import { renderFocus } from "./testing/readme/render-focus";
 import { App } from "./testing/readme/usage";
 
 // The README's examples are the files in src/testing/readme/, shown whole, so they cannot drift
@@ -102,5 +104,76 @@ describe("the README's props", () => {
       "className",
     ];
     expect(firstColumn(section("Props"))).toEqual(props);
+  });
+});
+
+describe("the README's card example", () => {
+  it("is shown as it is", () => {
+    readmeBlock("render-focus.tsx");
+  });
+
+  it("uses the styled classes", () => {
+    const html = renderToString(
+      renderFocus({
+        id: "nikos",
+        sex: "male",
+        given: "Nikos",
+        surname: "Papadopoulos",
+        born: 1920,
+        died: 1998,
+        bio: "Taught at the village school for forty years.",
+      }),
+    );
+    expect(html).toContain(
+      '<dl class="ft-facts"><div><dt>Born</dt><dd>1920</dd></div><div><dt>Died</dt><dd>1998</dd></div></dl>',
+    );
+    expect(html).toContain('<p class="ft-bio">Taught at the village school for forty years.</p>');
+  });
+});
+
+describe("the README's Next.js wrapper", () => {
+  it("is shown as it is", () => {
+    readmeBlock("next-client.tsx");
+  });
+
+  it("renders on the server", () => {
+    const error = vi.spyOn(console, "error");
+    const data = {
+      people: [
+        { id: "nikos", sex: "male", given: "Nikos", surname: "Papadopoulos" },
+        { id: "pavlos", sex: "male", given: "Pavlos", surname: "Papadopoulos" },
+      ],
+      parents: [["nikos", "pavlos"]],
+    } as const;
+    const html = renderToString(<FamilyView data={data} id="pavlos" />);
+    expect(html).toContain('aria-label="Family tree: Pavlos Papadopoulos"');
+    expect(error).not.toHaveBeenCalled();
+  });
+});
+
+describe("the README's theming", () => {
+  it("lists every custom property of the theme", () => {
+    // The `--ft-*` declared in the theme blocks of the stylesheet: light, dark with the system, and
+    // dark on request. The properties the stylesheet sets elsewhere for itself are not the app's to set.
+    const css = read("./style.css");
+    const themeBlock =
+      /:where\(\.ft-root(?::not\(\[data-ft-theme="light"\]\)|\[data-ft-theme="dark"\])?\)\s*\{([^}]*)\}/g;
+    const blocks = [...css.matchAll(themeBlock)].map((match) => match[1]!);
+    expect(blocks).toHaveLength(3);
+    const declared = blocks.flatMap((block) => [...block.matchAll(/(--ft-[\w-]+)\s*:/g)].map((match) => match[1]!));
+    const listed = firstColumn(section("Theming"));
+    expect([...new Set(listed)].sort()).toEqual([...new Set(declared)].sort());
+    expect(listed).toHaveLength(new Set(listed).size);
+  });
+});
+
+describe("the README's layout entry", () => {
+  it("lists every value the entry exports", async () => {
+    const layout = await import("./layout");
+    // A cell is a call, `createFamily(data, options?)`, or names joined by commas.
+    const listed = firstColumn(section("The layout without React")).flatMap((cell) =>
+      cell.replace(/\(.*\)/, "").split(", "),
+    );
+    expect(listed.sort()).toEqual(Object.keys(layout).sort());
   });
 });
