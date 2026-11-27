@@ -53,6 +53,9 @@ export function PersonPicker({ label, error, listId, value, labels, names, onPic
         type="text"
         list={listId}
         autoComplete="off"
+        // Safari's autocorrect replaces text with insertReplacementText, which reads as a pick from the list.
+        autoCorrect="off"
+        autoCapitalize="off"
         value={text}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
