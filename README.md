@@ -406,10 +406,10 @@ layer, from your CSS instead of from JavaScript, after Tailwind's own import:
 @import "@enikakis99/family-tree/style.css" layer(components);
 ```
 
-Layers are ordered by where they first appear, so the tree's import comes second: first, it would
-put `components` before Tailwind's `base`, and Tailwind's reset would beat the tree. Once the
-stylesheet is in a layer, every rule of yours outside one beats the tree's, so a site-wide
-`a { … }` would restyle the people's links too.
+Layers are ordered by where they first appear, so the tree's import must come after Tailwind's:
+before it, `components` would come ahead of Tailwind's `base`, and Tailwind's reset would beat the
+tree. Once the stylesheet is in a layer, every rule of yours outside one beats the tree's, so a
+site-wide `a { … }` would restyle the people's links too.
 
 Or leave the stylesheet unlayered, and keep your overrides of the tree outside any layer.
 
