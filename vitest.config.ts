@@ -11,7 +11,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.{ts,tsx}"],
+          include: ["src/**/*.test.{ts,tsx}", "demo/**/*.test.ts"],
           exclude: [...configDefaults.exclude, "src/**/*.browser.test.tsx"],
         },
       },

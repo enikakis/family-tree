@@ -1,0 +1,461 @@
+0 HEAD
+1 SOUR FAMILY-TREE-DEMO
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 NOTE Μια φανταστική οικογένεια για το demo του family-tree. Κανένα από αυτά τα πρόσωπα δεν υπάρχει.
+0 @I1@ INDI
+1 NAME Αναστάσιος /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1884
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 1951
+2 PLAC Καρυδούσα
+0 @I2@ INDI
+1 NAME Φωτεινή /Λευκιώτη/
+1 SEX F
+1 BIRT
+2 DATE ABT 1888
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 1960
+2 PLAC Καρυδούσα
+0 @I3@ INDI
+1 NAME Διονύσης /Σταφυλάς/
+1 SEX M
+1 BIRT
+2 DATE 1886
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 1944
+2 PLAC Λευκοχώρι
+0 @I4@ INDI
+1 NAME Παρασκευή /Πετρίνου/
+1 SEX F
+1 BIRT
+2 DATE 1890
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 1968
+2 PLAC Λευκοχώρι
+0 @I5@ INDI
+1 NAME Βασίλης /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 2 FEB 1909
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 1987
+2 PLAC Αθήνα
+0 @I6@ INDI
+1 NAME Θεοδώρα /Καρύδα/
+1 SEX F
+1 BIRT
+2 DATE 1912
+2 PLAC Πάτρα
+1 DEAT
+2 DATE 1999
+2 PLAC Αθήνα
+0 @I7@ INDI
+1 NAME Σπύρος /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1915
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 1983
+2 PLAC Πειραιάς
+0 @I8@ INDI
+1 NAME Καλλιόπη /Σταφυλά/
+1 SEX F
+1 BIRT
+2 DATE 1911
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 1944
+2 PLAC Καρυδούσα
+0 @I9@ INDI
+1 NAME Λάμπρος /Σταφυλάς/
+1 SEX M
+1 BIRT
+2 DATE 1914
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 1990
+2 PLAC Λευκοχώρι
+0 @I10@ INDI
+1 NAME Μαρίνα /Ρήγου/
+1 SEX F
+1 BIRT
+2 DATE 1920
+2 PLAC Αθήνα
+1 DEAT
+2 DATE 2006
+2 PLAC Αθήνα
+0 @I11@ INDI
+1 NAME Χρήστος /Βλαστός/
+1 SEX M
+1 BIRT
+2 DATE 1910
+2 PLAC Πάτρα
+1 DEAT
+2 DATE 1978
+2 PLAC Αθήνα
+0 @I12@ INDI
+1 NAME Αγγελική /Μωραΐτη/
+1 SEX F
+1 BIRT
+2 DATE 1918
+2 PLAC Πειραιάς
+1 DEAT
+2 DATE 2009
+2 PLAC Πειραιάς
+0 @I13@ INDI
+1 NAME Σωτηρία /Καλτσά/
+1 SEX F
+1 BIRT
+2 DATE 1916
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 2001
+2 PLAC Λάρισα
+0 @I14@ INDI
+1 NAME Δήμος /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1933
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 2015
+2 PLAC Αθήνα
+0 @I15@ INDI
+1 NAME Φρόσω /Καρύδα/
+1 SEX F
+1 BIRT
+2 DATE 1936
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 2020
+2 PLAC Θεσσαλονίκη
+0 @I16@ INDI
+1 NAME Άλκης /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1947
+2 PLAC Αθήνα
+0 @I17@ INDI
+1 NAME Ρέα /Βλαστού/
+1 SEX F
+1 BIRT
+2 DATE 1938
+2 PLAC Αθήνα
+1 DEAT
+2 DATE 2022
+2 PLAC Αθήνα
+0 @I18@ INDI
+1 NAME Παύλος /Βλαστός/
+1 SEX M
+1 BIRT
+2 DATE 1941
+2 PLAC Αθήνα
+1 DEAT
+2 DATE 2018
+2 PLAC Βόλος
+0 @I19@ INDI
+1 NAME Θάλεια /Καρύδα/
+1 SEX F
+1 BIRT
+2 DATE 1945
+2 PLAC Πειραιάς
+0 @I20@ INDI
+1 NAME Σταμάτης /Σταφυλάς/
+1 SEX M
+1 BIRT
+2 DATE 1940
+2 PLAC Λάρισα
+1 DEAT
+2 DATE 2011
+2 PLAC Λάρισα
+0 @I21@ INDI
+1 NAME Νέστορας /Γαλάνης/
+1 SEX M
+1 BIRT
+2 DATE 1932
+2 PLAC Θεσσαλονίκη
+1 DEAT
+2 DATE 2004
+2 PLAC Θεσσαλονίκη
+0 @I22@ INDI
+1 NAME Μυρτώ /Καζάλη/
+1 SEX F
+1 BIRT
+2 DATE 1944
+2 PLAC Βόλος
+0 @I23@ INDI
+1 NAME Ηλιάνα /Σαρρή/
+1 SEX F
+1 BIRT
+2 DATE 1950
+2 PLAC Αθήνα
+0 @I24@ INDI
+1 NAME Ορέστης /Μπάκας/
+1 SEX M
+1 BIRT
+2 DATE 1942
+2 PLAC Πειραιάς
+1 DEAT
+2 DATE 2019
+2 PLAC Πειραιάς
+0 @I25@ INDI
+1 NAME Ζωή /Τσάμπα/
+1 SEX F
+1 BIRT
+2 DATE 1943
+2 PLAC Λάρισα
+0 @I26@ INDI
+1 NAME Άρης /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1962
+2 PLAC Αθήνα
+0 @I27@ INDI
+1 NAME Φανή /Καρύδα/
+1 SEX F
+1 BIRT
+2 DATE 1965
+2 PLAC Αθήνα
+0 @I28@ INDI
+1 NAME Κίμων /Γαλάνης/
+1 SEX M
+1 BIRT
+2 DATE 1960
+2 PLAC Θεσσαλονίκη
+0 @I29@ INDI
+1 NAME Λυδία /Βλαστού/
+1 SEX F
+1 BIRT
+2 DATE 1968
+2 PLAC Βόλος
+0 @I30@ INDI
+1 NAME Τίμος /Βλαστός/
+1 SEX M
+1 BIRT
+2 DATE 1971
+2 PLAC Βόλος
+0 @I31@ INDI
+1 NAME Νεφέλη /Καρύδα/
+1 SEX F
+1 BIRT
+2 DATE 1976
+2 PLAC Αθήνα
+0 @I32@ INDI
+1 NAME Δανάη /Μπάκα/
+1 SEX F
+1 BIRT
+2 DATE 1970
+2 PLAC Πειραιάς
+0 @I33@ INDI
+1 NAME Ροδάνθη /Σταφυλά/
+1 SEX F
+1 BIRT
+2 DATE 1966
+2 PLAC Λάρισα
+0 @I34@ INDI
+1 NAME Σελήνη /Μαυρογένη/
+1 SEX F
+1 BIRT
+2 DATE 1964
+2 PLAC Χανιά
+0 @I35@ INDI
+1 NAME Φοίβος /Δράκος/
+1 SEX M
+1 BIRT
+2 DATE 1966
+2 PLAC Ναύπλιο
+0 @I36@ INDI
+1 NAME Ιάνθη /Καρύδα/
+1 SEX F
+1 BIRT
+2 DATE 1993
+2 PLAC Αθήνα
+0 @I37@ INDI
+1 NAME Λέων /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1996
+2 PLAC Αθήνα
+0 @I38@ INDI
+1 NAME Μελίνα /Δράκου/
+1 SEX F
+1 BIRT
+2 DATE 1997
+2 PLAC Αθήνα
+0 @I39@ INDI
+1 NAME Λυκούργος /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE ABT 1855
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 1921
+2 PLAC Καρυδούσα
+0 @I40@ INDI
+1 NAME Ευανθία /Σγουρού/
+1 SEX F
+1 BIRT
+2 DATE ABT 1860
+2 PLAC Λευκοχώρι
+1 DEAT
+2 DATE 1932
+2 PLAC Καρυδούσα
+0 @I41@ INDI
+1 NAME Περικλής /Καρύδας/
+1 SEX M
+1 BIRT
+2 DATE 1887
+2 PLAC Καρυδούσα
+1 DEAT
+2 DATE 1949
+2 PLAC Πάτρα
+0 @I42@ INDI
+1 NAME Ουρανία /Μυλωνά/
+1 SEX F
+1 BIRT
+2 DATE 1891
+2 PLAC Πάτρα
+1 DEAT
+2 DATE 1975
+2 PLAC Πάτρα
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I5@
+1 CHIL @I7@
+1 MARR
+2 DATE 1907
+2 PLAC Καρυδούσα
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I4@
+1 CHIL @I8@
+1 CHIL @I9@
+1 MARR
+2 DATE 1909
+2 PLAC Λευκοχώρι
+0 @F3@ FAM
+1 HUSB @I5@
+1 WIFE @I8@
+1 CHIL @I14@
+1 CHIL @I15@
+1 MARR
+2 DATE 1932
+2 PLAC Καρυδούσα
+0 @F4@ FAM
+1 HUSB @I5@
+1 WIFE @I10@
+1 CHIL @I16@
+1 MARR
+2 DATE 1945
+2 PLAC Αθήνα
+1 NOTE Ο Βασίλης ξαναπαντρεύτηκε μετά τον θάνατο της Καλλιόπης.
+0 @F5@ FAM
+1 HUSB @I11@
+1 WIFE @I6@
+1 CHIL @I17@
+1 CHIL @I18@
+1 MARR
+2 DATE 1936
+2 PLAC Πάτρα
+0 @F6@ FAM
+1 HUSB @I7@
+1 WIFE @I12@
+1 CHIL @I19@
+1 MARR
+2 DATE 1943
+2 PLAC Πειραιάς
+0 @F7@ FAM
+1 HUSB @I9@
+1 WIFE @I13@
+1 CHIL @I20@
+1 MARR
+2 DATE 1938
+2 PLAC Λευκοχώρι
+0 @F8@ FAM
+1 HUSB @I14@
+1 WIFE @I17@
+1 CHIL @I26@
+1 CHIL @I27@
+1 MARR
+2 DATE 1960
+2 PLAC Αθήνα
+1 NOTE Ο Δήμος και η Ρέα είναι δεύτερα ξαδέρφια: οι παππούδες τους, ο Αναστάσιος και ο Περικλής, ήταν αδέρφια.
+0 @F9@ FAM
+1 HUSB @I21@
+1 WIFE @I15@
+1 CHIL @I28@
+1 MARR
+2 DATE 1958
+2 PLAC Θεσσαλονίκη
+0 @F10@ FAM
+1 HUSB @I18@
+1 WIFE @I22@
+1 CHIL @I29@
+1 CHIL @I30@
+1 MARR
+2 DATE 1966
+2 PLAC Βόλος
+0 @F11@ FAM
+1 HUSB @I16@
+1 WIFE @I23@
+1 CHIL @I31@
+1 MARR
+2 DATE 1974
+2 PLAC Αθήνα
+0 @F12@ FAM
+1 HUSB @I24@
+1 WIFE @I19@
+1 CHIL @I32@
+1 MARR
+2 DATE 1968
+2 PLAC Πειραιάς
+0 @F13@ FAM
+1 HUSB @I20@
+1 WIFE @I25@
+1 CHIL @I33@
+1 MARR
+2 DATE 1964
+2 PLAC Λάρισα
+0 @F14@ FAM
+1 HUSB @I26@
+1 WIFE @I34@
+1 CHIL @I36@
+1 CHIL @I37@
+1 MARR
+2 DATE 1990
+2 PLAC Αθήνα
+0 @F15@ FAM
+1 HUSB @I35@
+1 WIFE @I29@
+1 CHIL @I38@
+1 MARR
+2 DATE 1995
+2 PLAC Βόλος
+0 @F16@ FAM
+1 HUSB @I39@
+1 WIFE @I40@
+1 CHIL @I1@
+1 CHIL @I41@
+1 MARR
+2 DATE 1882
+2 PLAC Καρυδούσα
+0 @F17@ FAM
+1 HUSB @I41@
+1 WIFE @I42@
+1 CHIL @I6@
+1 MARR
+2 DATE 1910
+2 PLAC Πάτρα
+0 TRLR
