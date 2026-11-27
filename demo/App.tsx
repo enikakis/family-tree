@@ -126,13 +126,14 @@ export function App(): ReactElement {
 
   // The same between moves, so the tree is not drawn again for nothing.
   const href = useCallback((id: string) => serialiseHash({ person: id, compare, lang }), [compare, lang]);
-  // Another compare person is the same place, so it replaces the history entry.
-  const changeCompare = useCallback(
-    (id: string) => {
-      history.replaceState(null, "", serialiseHash({ person, compare: id, lang }));
-      setView((current) => ({ ...current, compare: id }));
+  // Another compare person is the same place, so it replaces the history entry. It takes the person
+  // in the middle as an argument, so it does not change when the reader moves around the tree.
+  const compareWith = useCallback(
+    (id: string, middle: string) => {
+      history.replaceState(null, "", serialiseHash({ person: middle, compare: id, lang }));
+      setView((current) => ({ ...current, person: middle, compare: id }));
     },
-    [person, lang],
+    [lang],
   );
   const compareName = family.names.get(compare) ?? compare;
   const renderFocus = useCallback(
@@ -143,10 +144,10 @@ export function App(): ReactElement {
         relation={relationView(family, compare, shown.id, KINSHIP_TEXTS[lang], lang)}
         lang={lang}
         texts={t}
-        onCompare={shown.id === compare ? null : () => changeCompare(shown.id)}
+        onCompare={shown.id === compare ? null : () => compareWith(shown.id, shown.id)}
       />
     ),
-    [family, compare, compareName, lang, t, changeCompare],
+    [family, compare, compareName, lang, t, compareWith],
   );
   // Opening someone is a new history entry, so the back button returns to the one before.
   const onOpen = useCallback(
@@ -196,7 +197,7 @@ export function App(): ReactElement {
             value={compare}
             labels={family.labels}
             names={family.names}
-            onPick={changeCompare}
+            onPick={(id) => compareWith(id, person)}
           />
           <datalist id="family-people">
             {[...family.labels.values()].map((label) => (
