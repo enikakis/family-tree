@@ -5,13 +5,15 @@ import type { KinshipLocale } from "@enikakis99/kinship";
 import type { GedcomPerson } from "@enikakis99/kinship/gedcom";
 import { el as kinshipEl } from "@enikakis99/kinship/locales/el";
 import { en as kinshipEn } from "@enikakis99/kinship/locales/en";
-import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FocusCard } from "./FocusCard";
 import { type DemoFamily, loadFamily, relationView } from "./family";
 import sample from "./family.ged?raw";
 import { type Lang, parseHash, preferredLanguage, readTheme, serialiseHash, type Theme } from "./logic";
+import { OwnFile, type Status } from "./OwnFile";
 import { PersonPicker } from "./PersonPicker";
 import { LanguageSwitch, ThemeSwitch } from "./Switches";
+import { TreeBoundary } from "./TreeBoundary";
 import { texts } from "./texts";
 
 const REPOSITORY = "https://github.com/enikakis/family-tree";
@@ -81,7 +83,10 @@ function withGitHub(text: string): ReactNode {
  * light or dark.
  */
 export function App(): ReactElement {
-  const [family] = useState(SAMPLE);
+  // The family and a number that changes with it, which keys the tree's error boundary.
+  const [shown, setShown] = useState({ family: SAMPLE, key: 0 });
+  const { family } = shown;
+  const [status, setStatus] = useState<Status | null>(null);
   const [view, setView] = useState(() => viewOf(location.hash, family));
   const [theme, setTheme] = useState(storedTheme);
   const { person, compare, lang } = view;
@@ -163,6 +168,38 @@ export function App(): ReactElement {
     history.replaceState(null, "", serialiseHash({ person, compare, lang: next }));
     setView((current) => ({ ...current, lang: next }));
   };
+  // Another family: the address gets its start before the state changes, so the hash effect that
+  // follows agrees (a file may reuse the sample's ids and must not stay on one of them).
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const show = useCallback((next: DemoFamily, nextStatus: Status | null) => {
+    history.replaceState(null, "", serialiseHash({ ...next.start, lang: langRef.current }));
+    setView((current) => ({ ...current, ...next.start }));
+    setShown((current) => ({ family: next, key: current.key + 1 }));
+    setStatus(nextStatus);
+  }, []);
+  const openFile = useCallback(
+    async (file: File, input: HTMLInputElement) => {
+      let loaded: DemoFamily | null;
+      try {
+        loaded = loadFamily(await file.text(), file.name);
+      } catch {
+        setStatus({ kind: "unreadable", name: file.name });
+        input.value = "";
+        return;
+      }
+      // Cleared, so the same file can be opened again.
+      input.value = "";
+      if (loaded === null) setStatus({ kind: "noPeople", name: file.name });
+      else show(loaded, { kind: "loaded", name: file.name });
+    },
+    [show],
+  );
+  const backToSample = useCallback(() => show(SAMPLE, null), [show]);
+  // A file the tree cannot draw: the sample comes back and says so. Nothing from the file is logged.
+  const cannotShow = useCallback(() => {
+    if (family.fileName !== null) show(SAMPLE, { kind: "cannotShow", name: family.fileName });
+  }, [family, show]);
   const changeTheme = (next: Theme) => {
     storeTheme(next);
     setTheme(next);
@@ -209,20 +246,27 @@ export function App(): ReactElement {
 
       <main>
         <div className="column">
-          <p className="source">{t.sampleSource}</p>
+          <p className="source">
+            {family.fileName === null ? t.sampleSource : t.fileSource(family.fileName, family.input.people.length)}
+          </p>
         </div>
         <section className="tree" aria-label={t.treeLabel(name)}>
-          <FamilyTree
-            data={family.input}
-            focus={person}
-            href={href}
-            onOpen={onOpen}
-            locale={TREE_TEXTS[lang]}
-            renderFocus={renderFocus}
-            nameLang={nameLang}
-            theme={theme === "system" ? undefined : theme}
-          />
+          <TreeBoundary key={shown.key} onError={cannotShow}>
+            <FamilyTree
+              data={family.input}
+              focus={person}
+              href={href}
+              onOpen={onOpen}
+              locale={TREE_TEXTS[lang]}
+              renderFocus={renderFocus}
+              nameLang={nameLang}
+              theme={theme === "system" ? undefined : theme}
+            />
+          </TreeBoundary>
         </section>
+        <div className="column">
+          <OwnFile texts={t} family={family} status={status} onFile={openFile} onBack={backToSample} />
+        </div>
       </main>
 
       <footer className="colophon">

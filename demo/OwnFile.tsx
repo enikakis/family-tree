@@ -1,0 +1,61 @@
+import type { ChangeEvent, ReactElement } from "react";
+import type { DemoFamily } from "./family";
+import sampleUrl from "./family.ged?url";
+import type { DemoTexts } from "./texts";
+
+/** What the status says: which thing happened to which file. */
+export type Status = { kind: "loaded" | "unreadable" | "noPeople" | "cannotShow"; name: string };
+
+type Props = {
+  texts: DemoTexts;
+  /** The family on show: a file's problems are listed while it is. */
+  family: DemoFamily;
+  status: Status | null;
+  onFile: (file: File, input: HTMLInputElement) => void;
+  onBack: () => void;
+};
+
+/** "Try your own tree": opening a GEDCOM file, its problems, and the way back to the sample. */
+export function OwnFile({ texts: t, family, status, onFile, onBack }: Props): ReactElement {
+  const change = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    if (file) onFile(file, event.currentTarget);
+  };
+  const issues = status?.kind === "loaded" ? family.issues : [];
+  return (
+    <section className="own" aria-labelledby="own-title">
+      <h2 id="own-title">{t.ownTitle}</h2>
+      <p>{t.ownText}</p>
+      <div className="own-controls">
+        <label className="own-file">
+          <span>{t.fileLabel}</span>
+          <input type="file" accept=".ged,.GED,text/plain" onChange={change} />
+        </label>
+        <a href={sampleUrl} download="karydas.ged">
+          {t.downloadSample}
+        </a>
+        {family.fileName !== null && (
+          <button type="button" onClick={onBack}>
+            {t.backToSample}
+          </button>
+        )}
+      </div>
+      <div role="status" className="own-status">
+        {status === null ? null : issues.length > 0 ? (
+          <div className="issues">
+            <h3>{t.problems(issues.length)}</h3>
+            <p>{t.problemsNote}</p>
+            {/* kinship's messages are English only. */}
+            <ul lang="en">
+              {issues.map((issue, i) => (
+                <li key={i}>{issue.message}</li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className={status.kind === "loaded" ? undefined : "problem"}>{t[status.kind](status.name)}</p>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,11 +1,12 @@
 import { page, userEvent } from "@vitest/browser/context";
 import axe from "axe-core";
 import { StrictMode } from "react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "vitest-browser-react";
 import "@enikakis99/family-tree/style.css";
 import "./style.css";
 import { App } from "./App";
+import { TreeBoundary } from "./TreeBoundary";
 
 type Screen = ReturnType<typeof render>;
 
@@ -260,5 +261,196 @@ describe("how two people are related", () => {
     await expect.poll(() => card(screen).textContent).toContain("Κόρη της τρίτης εξαδέλφης");
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
     expect(await violations()).toEqual([]);
+  });
+});
+
+/** A GEDCOM file of a few people: `people` are [id, name, sex] (name and sex may be left out), `families` [husband, wife, ...children]. */
+function ged(people: [string, string | null, string | null][], families: string[][]): string {
+  const lines = ["0 HEAD", "1 CHAR UTF-8"];
+  for (const [id, name, sex] of people) {
+    lines.push(`0 @${id}@ INDI`);
+    if (name !== null) lines.push(`1 NAME ${name}`);
+    if (sex !== null) lines.push(`1 SEX ${sex}`);
+  }
+  families.forEach(([husband, wife, ...children], i) => {
+    lines.push(`0 @F${i + 1}@ FAM`, `1 HUSB @${husband}@`, `1 WIFE @${wife}@`);
+    for (const child of children) lines.push(`1 CHIL @${child}@`);
+  });
+  lines.push("0 TRLR");
+  return lines.join("\n");
+}
+
+/** Three generations of the invented Παπαδόπουλος family; the middle person is Γιώργος. */
+const threeGenerations = (ids: [string, string, string, string, string]) =>
+  ged(
+    [
+      [ids[0], "Νίκος /Παπαδόπουλος/", "M"],
+      [ids[1], "Μαρία /Παπαδοπούλου/", "F"],
+      [ids[2], "Γιώργος /Παπαδόπουλος/", "M"],
+      [ids[3], "Ελένη /Παπαδοπούλου/", "F"],
+      [ids[4], "Άννα /Παπαδοπούλου/", "F"],
+    ],
+    [
+      [ids[0], ids[1], ids[2]],
+      [ids[2], ids[3], ids[4]],
+    ],
+  );
+
+const gedFile = (text: string, name = "papadopoulos.ged") => new File([text], name, { type: "text/plain" });
+
+/** Opens a file through the page's file input. */
+async function upload(screen: Screen, file: File): Promise<void> {
+  await userEvent.upload(screen.getByLabelText("GEDCOM file").or(screen.getByLabelText("Αρχείο GEDCOM")), file);
+}
+
+const status = (screen: Screen) => screen.getByRole("status");
+
+describe("your own file", () => {
+  it("opens a visitor's file on its start person", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    await expect.element(status(screen)).toHaveTextContent("Loaded papadopoulos.ged. No problems found.");
+    await expect.element(screen.getByText("papadopoulos.ged: 5 people, read in your browser.")).toBeVisible();
+    expect(document.title).toBe("Your tree · Family tree");
+    expect(location.hash).toBe("#person=P3&compare=P1&lang=en");
+    await expect.element(screen.getByRole("button", { name: "Back to the sample family" })).toBeVisible();
+  });
+
+  it("a file that reuses the sample's ids still opens on its start person", async () => {
+    const screen = open("#person=I14&compare=I37&lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    // I14 is the grandchild here, not the start person.
+    await upload(screen, gedFile(threeGenerations(["I1", "I2", "I3", "I4", "I14"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    expect(location.hash).toBe("#person=I3&compare=I1&lang=en");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the sample family" }));
+    await drawn(screen, "Δήμος Καρύδας");
+    expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
+  });
+
+  it("a file with problems lists them", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    // A parent cycle, and a person with no NAME and no SEX.
+    const text = ged(
+      [
+        ["P1", "Νίκος /Παπαδόπουλος/", "M"],
+        ["P2", "Μαρία /Παπαδοπούλου/", "F"],
+        ["P3", null, null],
+      ],
+      [
+        ["P1", "P3", "P2"],
+        ["P2", "P3", "P1"],
+      ],
+    );
+    await upload(screen, gedFile(text));
+    await expect.element(status(screen)).toHaveTextContent(/\d+ problems? found in the file/);
+    await expect.element(status(screen)).toHaveTextContent("Links that cannot be used are skipped");
+    const items = status(screen).element().querySelectorAll("li");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(item.closest("[lang]")?.getAttribute("lang")).toBe("en");
+    // The tree still shows.
+    expect(screen.container.querySelector("[data-focus]")).not.toBeNull();
+  });
+
+  it("a file without people keeps the family", async () => {
+    const screen = open("#lang=el");
+    await drawn(screen, "Δήμος Καρύδας");
+    await upload(screen, gedFile("0 HEAD\n0 TRLR", "empty.ged"));
+    await expect.element(status(screen)).toHaveTextContent("Δεν βρέθηκαν πρόσωπα στο empty.ged. Είναι αρχείο GEDCOM;");
+    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    expect(screen.container.textContent).toContain("Η οικογένεια Καρύδα: 42");
+  });
+
+  it("a file that cannot be read keeps the family", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    const text = vi.spyOn(Blob.prototype, "text").mockRejectedValue(new Error("unreadable"));
+    try {
+      await upload(screen, gedFile("x", "broken.ged"));
+      await expect.element(status(screen)).toHaveTextContent("broken.ged could not be read. Try opening it again.");
+    } finally {
+      text.mockRestore();
+    }
+    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+  });
+
+  it("back to the sample", async () => {
+    const screen = open("#lang=el");
+    await drawn(screen, "Δήμος Καρύδας");
+    await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    await userEvent.click(screen.getByRole("button", { name: "Πίσω στην οικογένεια του δείγματος" }));
+    await drawn(screen, "Δήμος Καρύδας");
+    expect(location.hash).toBe("#person=I14&compare=I37&lang=el");
+    expect(status(screen).element().textContent).toBe("");
+    expect(screen.getByRole("button", { name: "Πίσω στην οικογένεια του δείγματος" }).query()).toBeNull();
+  });
+
+  it("a sample link works after a file was open", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    location.hash = "#person=I5&compare=I37";
+    await expect.poll(() => location.hash).toBe("#person=P3&compare=P1&lang=en");
+    await expect.element(heading(screen, "Γιώργος Παπαδόπουλος")).toBeVisible();
+  });
+
+  it("offers the sample file for download", async () => {
+    const screen = open("#lang=en");
+    const link = screen.getByRole("link", { name: "Download the sample file" }).element() as HTMLAnchorElement;
+    expect(link.download).toBe("karydas.ged");
+    const body = await (await fetch(link.href)).text();
+    expect(body).toContain("0 HEAD");
+  });
+
+  it("fits a 360px phone with the problems list open, in light and dark", async () => {
+    await page.viewport(360, 4000);
+    const text = ged(
+      [
+        ["P1", "Νίκος /Παπαδόπουλος/", "M"],
+        ["P2", "Μαρία /Παπαδοπούλου/", "F"],
+        ["P3", null, null],
+      ],
+      [
+        ["P1", "P3", "P2"],
+        ["P2", "P3", "P1"],
+      ],
+    );
+    for (const theme of ["light", "dark"]) {
+      localStorage.setItem("family-tree-demo:theme", theme);
+      const screen = open("#lang=en");
+      await drawn(screen, "Δήμος Καρύδας");
+      await upload(screen, gedFile(text, "a-very-long-name-for-a-family-tree-file-papadopoulos-and-more.ged"));
+      await expect.element(status(screen)).toHaveTextContent(/problems? found in the file/);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+      expect(await violations()).toEqual([]);
+      screen.unmount();
+    }
+  });
+});
+
+describe("TreeBoundary", () => {
+  it("reports a render error once and renders nothing", async () => {
+    const onError = vi.fn();
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const Boom = (): never => {
+      throw new Error("boom");
+    };
+    try {
+      const screen = render(
+        <TreeBoundary onError={onError}>
+          <Boom />
+        </TreeBoundary>,
+      );
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0]![0]).toBeInstanceOf(Error);
+      expect(screen.container.textContent).toBe("");
+    } finally {
+      quiet.mockRestore();
+    }
   });
 });
