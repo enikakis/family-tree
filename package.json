@@ -101,6 +101,7 @@
     "test:dist": "node scripts/smoke-dist.mjs",
     "demo": "vite --config demo/vite.config.ts",
     "demo:build": "vite build --config demo/vite.config.ts",
+    "screenshots": "node scripts/screenshots.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "prepublishOnly": "npm run test:unit && npm run build && npm run check:package && npm run test:dist"
