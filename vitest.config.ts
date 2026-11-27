@@ -10,6 +10,8 @@ export default defineConfig({
   test: {
     projects: [
       {
+        // The README's examples import the package by its name: from the source, not a stale dist/.
+        resolve: { alias: aliases },
         test: {
           name: "unit",
           environment: "node",

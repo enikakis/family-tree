@@ -1,7 +1,13 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["node", "@vitest/browser/providers/playwright"]
+    "types": ["node", "@vitest/browser/providers/playwright"],
+    // The README's examples import the package by its name, checked against the source (dist/ may
+    // be missing or stale), as in demo/tsconfig.json.
+    "paths": {
+      "@enikakis99/family-tree": ["./src/index.ts"],
+      "@enikakis99/family-tree/locales/*": ["./src/locales/*.ts"]
+    }
   },
   "include": ["src", "tsup.config.ts", "vitest.config.ts", "demo/vite.config.ts", "demo/aliases.ts"],
   "exclude": []
