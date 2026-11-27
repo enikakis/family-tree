@@ -13,7 +13,7 @@ on phones and with screen readers.
 <a href="https://enikakis.github.io/family-tree/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/enikakis/family-tree/main/docs/images/demo-dark.png">
-    <img src="https://raw.githubusercontent.com/enikakis/family-tree/main/docs/images/demo-light.png" alt="The live demo, in English, with the names in Greek letters: Dimos Karydas in the middle, his parents and grandparents above, his sister and half-brother beside him, and his children and grandchildren below. The card says how he is related to Leon Karydas: grandfather, related by blood in the direct line, 2nd degree." width="825">
+    <img src="https://raw.githubusercontent.com/enikakis/family-tree/main/docs/images/demo-light.png" alt="The live demo, in English, with the names in Greek letters: Dimos Karydas in the middle, his parents, grandparents and great-grandparents above, his sister and half-brother beside him, and his children and grandchildren below. The card says how he is related to Leon Karydas: grandfather, related by blood in the direct line, 2nd degree." width="825">
   </picture>
 </a>
 
