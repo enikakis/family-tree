@@ -349,7 +349,7 @@ The colours, the corner radius and the display font are custom properties, set o
 | `--ft-bg` | The background of the tree and of its cards | `hsl(40 20% 99%)` | `hsl(220 18% 9%)` |
 | `--ft-fg` | The text | `hsl(220 15% 14%)` | `hsl(40 15% 92%)` |
 | `--ft-muted` | The background of the avatars, and of a hovered sibling, spouse or descendant | `hsl(40 15% 96%)` | `hsl(220 14% 15%)` |
-| `--ft-muted-fg` | Secondary text: years, nicknames, captions, the ancestors' generation labels, the initials | `hsl(220 8% 40%)` | `hsl(220 8% 65%)` |
+| `--ft-muted-fg` | Secondary text: years, nicknames, captions, the ancestors' generation labels, the initials; and the border of a living person's avatar | `hsl(220 8% 40%)` | `hsl(220 8% 65%)` |
 | `--ft-border` | The borders of the cards and avatars, and the rules between and inside them | `hsl(220 12% 90%)` | `hsl(220 12% 20%)` |
 | `--ft-accent` | The person's card and avatar, the line down to them from their parents, the marriage rings, the half-sibling tag, the mark for more ancestors, the "Show more" button and "see" links, the rule beside `ft-bio`, a hovered avatar | `hsl(15 55% 42%)` | `hsl(15 55% 60%)` |
 | `--ft-accent-fg` | Text on the accent: the mark for more ancestors, hovered | `hsl(40 20% 99%)` | `hsl(220 18% 9%)` |
