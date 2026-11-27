@@ -3,6 +3,49 @@
 /** The languages on offer. */
 export type Lang = "el" | "en";
 
+const isLang = (code: string): code is Lang => code === "el" || code === "en";
+
+/** The page's colours: the system's, or the light or dark ones whatever the system says. */
+export type Theme = "system" | "light" | "dark";
+
+/** What the URL hash keeps: the person in the middle, the person to compare with, the language. */
+export type ViewState = { person: string | null; compare: string | null; lang: Lang | null };
+
+/** Reads `#person=I14&compare=I37&lang=el` (the `#` is optional); what is missing, empty or unknown is null. */
+export function parseHash(hash: string): ViewState {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const text = (key: string) => {
+    const value = params.get(key)?.trim();
+    return value ? value : null;
+  };
+  const lang = text("lang");
+  return { person: text("person"), compare: text("compare"), lang: lang !== null && isLang(lang) ? lang : null };
+}
+
+/** Writes the state as a hash, keys in that order, leaving out what is null; `""` when all are. */
+export function serialiseHash(state: ViewState): string {
+  const params = new URLSearchParams();
+  if (state.person !== null) params.set("person", state.person);
+  if (state.compare !== null) params.set("compare", state.compare);
+  if (state.lang !== null) params.set("lang", state.lang);
+  const query = params.toString();
+  return query ? `#${query}` : "";
+}
+
+/** The first of the visitor's languages (`navigator.languages`) that the demo offers; else English. */
+export function preferredLanguage(languages: readonly string[]): Lang {
+  for (const tag of languages) {
+    const code = tag.toLowerCase().split("-")[0] ?? "";
+    if (isLang(code)) return code;
+  }
+  return "en";
+}
+
+/** The theme kept in storage; the system's when nothing, or nothing known, is kept. */
+export function readTheme(stored: string | null): Theme {
+  return stored === "light" || stored === "dark" ? stored : "system";
+}
+
 /** The library's names are in-sentence forms («θεία», "first cousin"); this is the display form. */
 export function capitalise(text: string, lang: string): string {
   const [first, ...rest] = text;
