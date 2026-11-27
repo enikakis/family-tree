@@ -1,37 +1,28 @@
 // Takes the README's screenshots of the demo, light and dark, into docs/images/.
 // Run `npm run demo:build` first; `npm run screenshots` does not build.
-import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { preview } from "vite";
 
 const port = 4318;
-const url = `http://localhost:${port}/family-tree/#person=I14&compare=I37&lang=en`;
+const url = `http://127.0.0.1:${port}/family-tree/#person=I14&compare=I37&lang=en`;
 const outDir = fileURLToPath(new URL("../docs/images/", import.meta.url));
 
-async function waitForServer() {
-  for (let attempt = 0; attempt < 100; attempt++) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return;
-    } catch {
-      // not listening yet
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error("The preview server did not answer in 10 seconds.");
+if (!existsSync(fileURLToPath(new URL("../demo/dist/index.html", import.meta.url)))) {
+  console.error("demo/dist is missing. Run `npm run demo:build` first.");
+  process.exit(1);
 }
 
 mkdirSync(outDir, { recursive: true });
 
-const server = spawn(
-  "npx",
-  ["vite", "preview", "--config", "demo/vite.config.ts", "--port", String(port), "--strictPort"],
-  { stdio: "ignore" },
-);
+let server;
 let browser;
 try {
-  await waitForServer();
+  server = await preview({
+    configFile: fileURLToPath(new URL("../demo/vite.config.ts", import.meta.url)),
+    preview: { host: "127.0.0.1", port, strictPort: true },
+  });
   browser = await chromium.launch();
   for (const colorScheme of ["light", "dark"]) {
     const context = await browser.newContext({
@@ -58,5 +49,5 @@ try {
   }
 } finally {
   await browser?.close();
-  server.kill();
+  await server?.close();
 }
