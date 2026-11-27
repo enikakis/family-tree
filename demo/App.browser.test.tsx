@@ -229,6 +229,20 @@ describe("how two people are related", () => {
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
   });
 
+  it("a cleared picker shows its person again", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await typeInto(screen, "Person in the middle", "");
+    await expect.element(picker(screen, "Person in the middle")).toHaveValue("Δήμος Καρύδας (1933)");
+    expect(screen.getByRole("alert").query()).toBeNull();
+    // Only spaces, left with Tab, are nothing typed too.
+    await userEvent.fill(picker(screen, "Person in the middle"), "   ");
+    await userEvent.tab();
+    await expect.element(picker(screen, "Person in the middle")).toHaveValue("Δήμος Καρύδας (1933)");
+    expect(screen.getByRole("alert").query()).toBeNull();
+    expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
+  });
+
   it("picking the person moves the tree", async () => {
     const screen = open("#lang=en");
     await drawn(screen, "Δήμος Καρύδας");

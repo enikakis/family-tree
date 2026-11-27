@@ -29,6 +29,12 @@ export function PersonPicker({ label, error, listId, value, labels, names, onPic
   }, [shown]);
 
   const commit = (typed: string) => {
+    // Nothing typed picks no one else: the person stays, and so does their label.
+    if (typed.trim() === "") {
+      setText(shown);
+      setInvalid(false);
+      return;
+    }
     const picked = resolvePerson(typed, labels, names);
     if (picked === null) {
       setInvalid(true);
