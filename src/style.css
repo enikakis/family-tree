@@ -842,10 +842,11 @@ a:hover .ft-avatar {
   padding: 0.375rem 0.25rem;
   width: 100%;
 }
-/* Centred in a column, a text would be as wide as its longest word; at most as wide as its card,
-   the word breaks instead. */
+/* Centred in a column, a text would be as wide as its longest word; at most as wide as its card
+   (a union's caption: its column), the word breaks instead. The caption is capped, not its title:
+   a caption is as wide as its content, so its title would have nothing to cap against. */
 .ft-branching .ft-text,
-.ft-branching .ft-union-title {
+.ft-branching .ft-union-caption {
   max-width: 100%;
 }
 .ft-branching .ft-chip .ft-avatar {

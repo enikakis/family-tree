@@ -121,6 +121,59 @@ describe("the descendants", () => {
     const node = screen.container.querySelector('[data-person="antonis"]')?.closest(".ft-node");
     expect(node?.querySelector(".ft-spouse-line")).toBeNull();
   });
+
+  it("long co-parent names in branching sub-captions stay in their columns", async () => {
+    // Antonis has children with two co-parents with long given names (words that cannot break), next to four siblings with
+    // children, so that each sub-caption's column is narrow.
+    const data: FamilyInput<TestPerson, TestUnion> = {
+      people: [
+        person("yiannis", "Γιάννης", "male", 1862),
+        person("antonis", "Αντώνης", "male", 1888),
+        person("aikaterinoula", "Αικατερινούλαπαναγιώτακωνσταντινιά", "female", 1895),
+        person("konstantinia", "Κωνσταντινιάευφροσύνηελευθερία", "female", 1897),
+        person("kid1", "Παύλος", "male", 1920),
+        person("kid2", "Ευδοκία", "female", 1922),
+        person("sib1", "Βασίλης", "male", 1890),
+        person("sib2", "Κώστας", "male", 1892),
+        person("nephew1", "Νίκος", "male", 1920),
+        person("nephew2", "Θάνος", "male", 1922),
+        person("sib3", "Στέλιος", "male", 1894),
+        person("sib4", "Τάκης", "male", 1896),
+        person("nephew3", "Άρης", "male", 1924),
+        person("nephew4", "Μιχάλης", "male", 1926),
+      ],
+      parents: [
+        ["yiannis", "antonis"],
+        ["yiannis", "sib1"],
+        ["yiannis", "sib2"],
+        ["antonis", "kid1"],
+        ["aikaterinoula", "kid1"],
+        ["antonis", "kid2"],
+        ["konstantinia", "kid2"],
+        ["sib1", "nephew1"],
+        ["sib2", "nephew2"],
+        ["yiannis", "sib3"],
+        ["yiannis", "sib4"],
+        ["sib3", "nephew3"],
+        ["sib4", "nephew4"],
+      ],
+    };
+    const screen = await drawn("yiannis", 1280, data);
+    expect(screen.container.querySelector(".ft-descendants.ft-branching")).not.toBeNull();
+    const subs = [...screen.container.querySelectorAll<HTMLElement>(".ft-sub-caption")].filter((c) =>
+      /Αικατερινούλα|Κωνσταντινιά/.test(c.textContent ?? ""),
+    );
+    expect(subs).toHaveLength(2);
+    const [a, b] = subs.map((c) => c.getBoundingClientRect());
+    expect(a.right).toBeLessThanOrEqual(b.left + 1);
+    for (const c of subs) {
+      const box = c.getBoundingClientRect();
+      const item = c.closest("li.ft-item")?.getBoundingClientRect();
+      expect(item).toBeDefined();
+      expect(box.left).toBeGreaterThanOrEqual((item?.left ?? 0) - 1);
+      expect(box.right).toBeLessThanOrEqual((item?.right ?? 0) + 1);
+    }
+  });
 });
 
 describe("the descendants with long names", () => {
