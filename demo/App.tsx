@@ -183,14 +183,15 @@ export function App(): ReactElement {
   };
   // Another family: the address gets its start before the state changes, so the hash effect that
   // follows agrees (a file may reuse the sample's ids and must not stay on one of them).
-  const langRef = useRef(lang);
-  langRef.current = lang;
-  const show = useCallback((next: DemoFamily, nextStatus: Status | null) => {
-    history.replaceState(null, "", serialiseHash({ ...next.start, lang: langRef.current }));
-    setView((current) => ({ ...current, ...next.start }));
-    setShown((current) => ({ family: next, key: current.key + 1 }));
-    setStatus(nextStatus);
-  }, []);
+  const show = useCallback(
+    (next: DemoFamily, nextStatus: Status | null) => {
+      history.replaceState(null, "", serialiseHash({ ...next.start, lang }));
+      setView((current) => ({ ...current, ...next.start }));
+      setShown((current) => ({ family: next, key: current.key + 1 }));
+      setStatus(nextStatus);
+    },
+    [lang],
+  );
   const openFile = useCallback(
     async (file: File, input: HTMLInputElement) => {
       let loaded: DemoFamily | null;
