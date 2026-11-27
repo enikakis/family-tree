@@ -87,6 +87,9 @@ export function App() {
 }
 ```
 
+This example keeps the person in state only, so a link opened in a new tab shows Pavlos again. To
+make the links work, read the address too ([Moving around](#moving-around)).
+
 Import `@enikakis99/family-tree/style.css` once, anywhere in your app. The tree's layout, colours
 and themes are all in that one stylesheet: without it, the tree is unstyled HTML.
 
