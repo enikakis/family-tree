@@ -46,7 +46,7 @@
     --ft-muted: hsl(220 14% 15%);
     --ft-muted-fg: hsl(220 8% 65%);
     --ft-border: hsl(220 12% 20%);
-    --ft-accent: hsl(15 55% 55%);
+    --ft-accent: hsl(15 55% 60%);
     --ft-accent-fg: hsl(220 18% 9%);
     --ft-line: hsl(220 8% 36%);
     --ft-gen-1: hsl(165 40% 52%);
@@ -62,7 +62,7 @@
   --ft-muted: hsl(220 14% 15%);
   --ft-muted-fg: hsl(220 8% 65%);
   --ft-border: hsl(220 12% 20%);
-  --ft-accent: hsl(15 55% 55%);
+  --ft-accent: hsl(15 55% 60%);
   --ft-accent-fg: hsl(220 18% 9%);
   --ft-line: hsl(220 8% 36%);
   --ft-gen-1: hsl(165 40% 52%);

@@ -1,4 +1,4 @@
-import { page } from "@vitest/browser/context";
+import { page, userEvent } from "@vitest/browser/context";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
@@ -22,6 +22,25 @@ async function violations(element: HTMLElement) {
 }
 
 describe("accessibility", () => {
+  it.each(themes)("a hovered person's initials keep their contrast, %s", async (theme) => {
+    await page.viewport(768, 1600);
+    const screen = render(
+      <div style={{ width: "768px", fontFamily: 'Arial, "Liberation Sans", sans-serif' }}>
+        <FamilyTree data={input} focus="nikos" locale={el} href={(id) => `#/${id}`} theme={theme} />
+      </div>,
+    );
+    await expect.element(screen.getByRole("heading", { level: 2 })).toBeVisible();
+    const root = screen.container.querySelector<HTMLElement>(".ft-root")!;
+    // A link whose avatar shows initials: hovering colours them with the accent.
+    const link = [...root.querySelectorAll<HTMLAnchorElement>("a")].find((a) =>
+      a.querySelector(".ft-avatar:not(:has(img))"),
+    )!;
+    await userEvent.hover(link);
+    expect(link.matches(":hover")).toBe(true);
+    expect(await violations(link)).toEqual([]);
+    await userEvent.unhover(link);
+  });
+
   it.each(cases)("axe finds no violations at %ipx, %s, around %s", async (px, theme, focus) => {
     // The whole tree in the window, so axe can see every colour it checks.
     await page.viewport(px, 1600);
