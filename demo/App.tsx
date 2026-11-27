@@ -2,14 +2,16 @@ import { FamilyTree, type FamilyTreeLocale } from "@enikakis99/family-tree";
 import { el } from "@enikakis99/family-tree/locales/el";
 import { en } from "@enikakis99/family-tree/locales/en";
 import type { GedcomPerson } from "@enikakis99/kinship/gedcom";
-import { type ReactElement, type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { type DemoFamily, factLine, loadFamily } from "./family";
 import sample from "./family.ged?raw";
-import { type Lang, parseHash, preferredLanguage, serialiseHash } from "./logic";
+import { type Lang, parseHash, preferredLanguage, readTheme, serialiseHash, type Theme } from "./logic";
+import { LanguageSwitch, ThemeSwitch } from "./Switches";
 import { type DemoTexts, texts } from "./texts";
 
 const REPOSITORY = "https://github.com/enikakis/family-tree";
 const TREE_TEXTS: Record<Lang, FamilyTreeLocale> = { el, en };
+const THEME_KEY = "family-tree-demo:theme";
 
 /** The invented Karydas family, read once. */
 const SAMPLE = loadFamily(sample, null)!;
@@ -32,6 +34,23 @@ function viewOf(hash: string, family: DemoFamily): View {
 }
 
 const sameView = (a: View, b: View) => a.person === b.person && a.compare === b.compare && a.lang === b.lang;
+
+/** The theme the reader picked on an earlier visit; the system's when storage is refused. */
+function storedTheme(): Theme {
+  try {
+    return readTheme(localStorage.getItem(THEME_KEY));
+  } catch {
+    return "system";
+  }
+}
+
+function storeTheme(theme: Theme): void {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage refused (a private window, blocked site data): the theme lasts for this visit.
+  }
+}
 
 /** The facts in the person's card: birth and death, each a year and a place, when known. */
 function facts(person: GedcomPerson, t: DemoTexts): ReactNode {
@@ -71,11 +90,13 @@ function withGitHub(text: string): ReactNode {
 
 /**
  * The demo page: the family tree around one person, moving around it by the address (every
- * person is a link with the full hash, so back, forward and new tabs work).
+ * person is a link with the full hash, so back, forward and new tabs work), in Greek or English,
+ * light or dark.
  */
 export function App(): ReactElement {
   const [family] = useState(SAMPLE);
   const [view, setView] = useState(() => viewOf(location.hash, family));
+  const [theme, setTheme] = useState(storedTheme);
   const { person, compare, lang } = view;
   const t = texts[lang];
   const name = family.names.get(person) ?? person;
@@ -107,6 +128,15 @@ export function App(): ReactElement {
     document.title = family.fileName === null ? t.docTitle(name) : t.docTitleOwn;
   }, [lang, t, family, name]);
 
+  // The page's colours follow the system unless the reader picked light or dark; set before the
+  // first paint, so a page meant to be dark never shows light first.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (theme === "system") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme);
+    return () => root.removeAttribute("data-theme");
+  }, [theme]);
+
   // The same between moves, so the tree is not drawn again for nothing.
   const href = useCallback((id: string) => serialiseHash({ person: id, compare, lang }), [compare, lang]);
   const renderFocus = useCallback((shown: GedcomPerson) => facts(shown, t), [t]);
@@ -119,6 +149,16 @@ export function App(): ReactElement {
     [href],
   );
 
+  // Another language is the same place, so it replaces the history entry rather than adding one.
+  const changeLanguage = (next: Lang) => {
+    history.replaceState(null, "", serialiseHash({ person, compare, lang: next }));
+    setView((current) => ({ ...current, lang: next }));
+  };
+  const changeTheme = (next: Theme) => {
+    storeTheme(next);
+    setTheme(next);
+  };
+
   return (
     <>
       <header className="masthead">
@@ -127,6 +167,10 @@ export function App(): ReactElement {
         <p className="about">
           {withCode(t.about)} <a href={REPOSITORY}>{t.source}</a>.
         </p>
+        <div className="switches">
+          <LanguageSwitch texts={t} value={lang} onChange={changeLanguage} />
+          <ThemeSwitch texts={t} value={theme} onChange={changeTheme} />
+        </div>
       </header>
 
       <main>
@@ -142,6 +186,7 @@ export function App(): ReactElement {
             locale={TREE_TEXTS[lang]}
             renderFocus={renderFocus}
             nameLang={nameLang}
+            theme={theme === "system" ? undefined : theme}
           />
         </section>
       </main>

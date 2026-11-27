@@ -112,6 +112,38 @@ describe("the tree", () => {
   });
 });
 
+describe("the switches", () => {
+  it("switching the language keeps the person and switches the texts", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await expect.poll(() => captions(screen)).toContain("Parents");
+    expect(document.title).toBe("Δήμος Καρύδας · Family tree");
+    await userEvent.click(screen.getByRole("radio", { name: "Ελληνικά" }));
+    await expect.poll(() => captions(screen)).toContain("Γονείς");
+    expect(document.documentElement.lang).toBe("el");
+    expect(document.title).toBe("Δήμος Καρύδας · Οικογενειακό δέντρο");
+    expect(location.hash).toBe("#person=I14&compare=I37&lang=el");
+    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    await expect.element(screen.getByRole("heading", { level: 1, name: "Οικογενειακό δέντρο" })).toBeVisible();
+  });
+
+  it("the theme switch sets the tree's theme and remembers it", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Δήμος Καρύδας");
+    await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
+    const root = () => document.querySelector(".ft-root")!;
+    await expect.poll(() => root().getAttribute("data-ft-theme")).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("family-tree-demo:theme")).toBe("dark");
+    screen.unmount();
+    const again = open("#lang=en");
+    await drawn(again, "Δήμος Καρύδας");
+    await expect.element(again.getByRole("radio", { name: "Dark" })).toBeChecked();
+    expect(root().getAttribute("data-ft-theme")).toBe("dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+});
+
 describe("the whole page", () => {
   it.each(["en", "el"])("has no sideways scroll at 360px, in %s", async (lang) => {
     await page.viewport(360, 800);
@@ -120,11 +152,18 @@ describe("the whole page", () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
   });
 
-  it.each([360, 1280])("axe finds nothing at %ipx", async (px) => {
+  it.each([
+    [360, "light"],
+    [360, "dark"],
+    [1280, "light"],
+    [1280, "dark"],
+  ])("axe finds nothing at %ipx, %s", async (px, theme) => {
+    localStorage.setItem("family-tree-demo:theme", theme);
     // The whole page in the window: axe leaves the contrast of anything outside it unchecked.
     await page.viewport(px, 4000);
     const screen = open("#lang=en");
     await drawn(screen, "Δήμος Καρύδας");
+    expect(document.documentElement.dataset.theme).toBe(theme);
     expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
     expect(await violations()).toEqual([]);
     // axe cannot see through an SVG, so it leaves the contrast of the text over the lines' layer

@@ -2,7 +2,7 @@
    headings and names, the system sans for everything you operate. No web fonts, no framework. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --paper: #f3f5f1;
   --sheet: #fbfcfa;
@@ -22,8 +22,10 @@
   --measure: 38rem;
 }
 
+/* Dark: with the system unless the reader picked light, and whenever they picked dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --paper: #121718;
     --sheet: #182022;
     --ink: #e2e7e1;
@@ -34,6 +36,19 @@
     --accent-ink: #182006;
     --danger: #f0a294;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121718;
+  --sheet: #182022;
+  --ink: #e2e7e1;
+  --muted: #9ba8a3;
+  --rule: #2b3537;
+  --rule-strong: #6a7875;
+  --accent: #b8c67c;
+  --accent-ink: #182006;
+  --danger: #f0a294;
 }
 
 @media (min-width: 40rem) {
@@ -125,6 +140,75 @@ code {
   max-width: var(--measure);
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+/* ---- The switches ----------------------------------------------------------------------- */
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.5rem;
+  margin-top: 1.75rem;
+}
+
+.switch {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Floated, so the legend takes part in the layout like any block and its margin counts. */
+.switch legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.switch-options {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The pill is the label; the radio button covers it, unseen, so the whole pill takes the click. */
+.switch-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.switch-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch-option:hover {
+  border-color: var(--accent);
+}
+
+.switch-option:has(input:checked) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.switch-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 /* ---- The tree ---------------------------------------------------------------------------- */
