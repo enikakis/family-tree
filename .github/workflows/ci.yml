@@ -34,3 +34,27 @@ jobs:
       - run: npm run build
       - run: npm run check:package
       - run: npm run test:dist
+
+  # The package supports React 18 and 19 (its peers); the dev dependencies are 19, so this job swaps
+  # in 18 and its types. The demo is left out of the typecheck: it uses React 19's onCaughtError and
+  # is not published. Node is covered above, so one version is enough here.
+  react-18:
+    name: React 18
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save react@18 react-dom@18 @types/react@18 @types/react-dom@18
+      - name: Check that React 18 is installed and the lockfile is untouched
+        run: |
+          node -e "const v = require('react/package.json').version; console.log('react', v); if (!v.startsWith('18.')) process.exit(1)"
+          git diff --exit-code
+      - run: npx tsc --noEmit && npx tsc --noEmit -p tsconfig.test.json
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:dist
