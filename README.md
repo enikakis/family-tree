@@ -7,8 +7,7 @@ on phones and with screen readers.
 [![npm](https://img.shields.io/npm/v/@enikakis99/family-tree)](https://www.npmjs.com/package/@enikakis99/family-tree)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[Live demo](https://enikakis.github.io/family-tree/)** · [Design](docs/design.md) ·
-[Roadmap](docs/PLAN.md)
+**[Live demo](https://enikakis.github.io/family-tree/)**
 
 <a href="https://enikakis.github.io/family-tree/">
   <picture>
@@ -570,9 +569,6 @@ npm run demo:build      # the demo as a static site in demo/dist
 ```
 
 The browser tests need Chromium: run `npx playwright install chromium` once.
-
-The design and its reasoning are in [docs/design.md](docs/design.md), the roadmap in
-[docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
