@@ -115,7 +115,8 @@ describe("the tree", () => {
 
 describe("the switches", () => {
   it("switching the language keeps the person and switches the texts and the names' letters", async () => {
-    const screen = open("#person=I5&compare=I37&lang=en");
+    // Neither of the two is the sample's start (Dimos, compared with Leon).
+    const screen = open("#person=I5&compare=I17&lang=en");
     await drawn(screen, "Vasilis Karydas");
     await expect.poll(() => captions(screen)).toContain("Parents");
     expect(document.title).toBe("Vasilis Karydas · Family tree");
@@ -124,20 +125,20 @@ describe("the switches", () => {
     expect(document.documentElement.lang).toBe("el");
     await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
     expect(document.title).toBe("Βασίλης Καρύδας · Οικογενειακό δέντρο");
-    expect(location.hash).toBe("#person=I5&compare=I37&lang=el");
+    expect(location.hash).toBe("#person=I5&compare=I17&lang=el");
     await expect.element(screen.getByRole("heading", { level: 1, name: "Οικογενειακό δέντρο" })).toBeVisible();
     // The card's texts switch too, and the people's links keep the new language.
     const card = () => screen.container.querySelector<HTMLElement>("[data-focus]")!;
     await expect.poll(() => card().textContent).toContain("Γέννηση");
-    expect(card().textContent).toContain("Συγγένεια με: Λέων Καρύδας");
-    expect(card().textContent).toContain("Προπάππους");
+    expect(card().textContent).toContain("Συγγένεια με: Ρέα Βλαστού");
     expect(screen.container.querySelector('a[data-person="I14"]')!.getAttribute("href")).toBe(
-      "#person=I14&compare=I37&lang=el",
+      "#person=I14&compare=I17&lang=el",
     );
-    // And back: the same person, in Latin letters again.
+    // And back: the same two people, in Latin letters again.
     await userEvent.click(screen.getByRole("radio", { name: "English" }));
     await expect.element(heading(screen, "Vasilis Karydas")).toBeVisible();
-    expect(location.hash).toBe("#person=I5&compare=I37&lang=en");
+    await expect.poll(() => card().textContent).toContain("Relationship to Rea Vlastou");
+    expect(location.hash).toBe("#person=I5&compare=I17&lang=en");
   });
 
   it("marks the names with the sample's language", async () => {
@@ -239,7 +240,8 @@ describe("how two people are related", () => {
   it("an unknown name in a picker says so", async () => {
     const screen = open("#lang=en");
     await drawn(screen, "Dimos Karydas");
-    await typeInto(screen, "Relationships to", "Κανείς");
+    // A name of the family, but in Greek letters: the English sample spells it in Latin ones.
+    await typeInto(screen, "Relationships to", "Δήμος Καρύδας");
     await expect.element(screen.getByRole("alert")).toHaveTextContent("Pick a name from the list.");
     expect(heading(screen, "Dimos Karydas").element()).toBeTruthy();
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
@@ -517,6 +519,7 @@ describe("your own file", () => {
     await expect.poll(() => captions(screen)).toContain("Γονείς");
     await expect.element(heading(screen, "Γιώργος Παπαδόπουλος")).toBeVisible();
     expect(location.hash).toBe("#person=P3&compare=P1&lang=el");
+    expect(screen.container.textContent).toMatch(/papadopoulos\.ged: \d+ πρόσωπα, διαβάστηκε στον browser σου\./);
   });
 
   it("the sample comes back in the page's language", async () => {
