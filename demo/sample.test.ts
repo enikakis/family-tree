@@ -1,9 +1,11 @@
 import { createTree, validateTree } from "@enikakis99/kinship";
 import { fromGedcom } from "@enikakis99/kinship/gedcom";
 import { describe, expect, it } from "vitest";
+import sampleEn from "./family.en.ged?raw";
 import sample from "./family.ged?raw";
 
 const input = fromGedcom(sample);
+const inputEn = fromGedcom(sampleEn);
 
 describe("the sample family", () => {
   it("has the 42 people of kinship's demo, in Greek letters", () => {
@@ -44,5 +46,54 @@ describe("the sample family", () => {
     const f4 = unions.find((union) => union.a === "I5" && union.b === "I10")!;
     expect(f4.married).toBe(1945);
     expect(byId.get("I8")!.died).toBe(1944);
+  });
+});
+
+describe("the sample family in Latin letters", () => {
+  it("has the same 42 people in Latin letters", () => {
+    expect(inputEn.people.map((person) => person.id)).toEqual(input.people.map((person) => person.id));
+    for (const person of inputEn.people) {
+      expect(person.given).toMatch(/^[\p{Script=Latin} -]+$/u);
+      expect(person.surname).toMatch(/^[\p{Script=Latin} -]+$/u);
+    }
+    expect(createTree(inputEn).name(inputEn.people[13]!)).toBe("Dimos Karydas");
+    expect(validateTree(inputEn).issues).toEqual([]);
+  });
+
+  it("agrees with the Greek file in everything but spellings", () => {
+    const people = (from: typeof input) =>
+      from.people.map(({ id, sex, born, died, birthPlace, deathPlace }) => ({
+        id,
+        sex,
+        born,
+        died,
+        birthPlace: birthPlace !== undefined,
+        deathPlace: deathPlace !== undefined,
+      }));
+    const unions = (from: typeof input) =>
+      from.unions.map(({ a, b, married, place }) => ({ a, b, married, place: place !== undefined }));
+    expect(people(inputEn)).toEqual(people(input));
+    expect(inputEn.parents).toEqual(input.parents);
+    expect(unions(inputEn)).toEqual(unions(input));
+  });
+
+  it("spells every place in Latin letters, real places by their English names", () => {
+    const places = new Set([
+      ...inputEn.people.flatMap((person) => [person.birthPlace, person.deathPlace]),
+      ...inputEn.unions.map((union) => union.place),
+    ]);
+    places.delete(undefined);
+    expect([...places].sort()).toEqual([
+      "Athens",
+      "Chania",
+      "Karydousa",
+      "Larissa",
+      "Lefkochori",
+      "Nafplio",
+      "Patras",
+      "Piraeus",
+      "Thessaloniki",
+      "Volos",
+    ]);
   });
 });

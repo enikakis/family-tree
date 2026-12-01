@@ -1,0 +1,461 @@
+0 HEAD
+1 SOUR FAMILY-TREE-DEMO
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 NOTE An invented family for the family-tree demo. None of these people exist.
+0 @I1@ INDI
+1 NAME Anastasios /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1884
+2 PLAC Karydousa
+1 DEAT
+2 DATE 1951
+2 PLAC Karydousa
+0 @I2@ INDI
+1 NAME Foteini /Lefkioti/
+1 SEX F
+1 BIRT
+2 DATE ABT 1888
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 1960
+2 PLAC Karydousa
+0 @I3@ INDI
+1 NAME Dionysis /Stafylas/
+1 SEX M
+1 BIRT
+2 DATE 1886
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 1944
+2 PLAC Lefkochori
+0 @I4@ INDI
+1 NAME Paraskevi /Petrinou/
+1 SEX F
+1 BIRT
+2 DATE 1890
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 1968
+2 PLAC Lefkochori
+0 @I5@ INDI
+1 NAME Vasilis /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 2 FEB 1909
+2 PLAC Karydousa
+1 DEAT
+2 DATE 1987
+2 PLAC Athens
+0 @I6@ INDI
+1 NAME Theodora /Karyda/
+1 SEX F
+1 BIRT
+2 DATE 1912
+2 PLAC Patras
+1 DEAT
+2 DATE 1999
+2 PLAC Athens
+0 @I7@ INDI
+1 NAME Spyros /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1915
+2 PLAC Karydousa
+1 DEAT
+2 DATE 1983
+2 PLAC Piraeus
+0 @I8@ INDI
+1 NAME Kalliopi /Stafyla/
+1 SEX F
+1 BIRT
+2 DATE 1911
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 1944
+2 PLAC Karydousa
+0 @I9@ INDI
+1 NAME Lambros /Stafylas/
+1 SEX M
+1 BIRT
+2 DATE 1914
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 1990
+2 PLAC Lefkochori
+0 @I10@ INDI
+1 NAME Marina /Rigou/
+1 SEX F
+1 BIRT
+2 DATE 1920
+2 PLAC Athens
+1 DEAT
+2 DATE 2006
+2 PLAC Athens
+0 @I11@ INDI
+1 NAME Christos /Vlastos/
+1 SEX M
+1 BIRT
+2 DATE 1910
+2 PLAC Patras
+1 DEAT
+2 DATE 1978
+2 PLAC Athens
+0 @I12@ INDI
+1 NAME Angeliki /Moraiti/
+1 SEX F
+1 BIRT
+2 DATE 1918
+2 PLAC Piraeus
+1 DEAT
+2 DATE 2009
+2 PLAC Piraeus
+0 @I13@ INDI
+1 NAME Sotiria /Kaltsa/
+1 SEX F
+1 BIRT
+2 DATE 1916
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 2001
+2 PLAC Larissa
+0 @I14@ INDI
+1 NAME Dimos /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1933
+2 PLAC Karydousa
+1 DEAT
+2 DATE 2015
+2 PLAC Athens
+0 @I15@ INDI
+1 NAME Froso /Karyda/
+1 SEX F
+1 BIRT
+2 DATE 1936
+2 PLAC Karydousa
+1 DEAT
+2 DATE 2020
+2 PLAC Thessaloniki
+0 @I16@ INDI
+1 NAME Alkis /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1947
+2 PLAC Athens
+0 @I17@ INDI
+1 NAME Rea /Vlastou/
+1 SEX F
+1 BIRT
+2 DATE 1938
+2 PLAC Athens
+1 DEAT
+2 DATE 2022
+2 PLAC Athens
+0 @I18@ INDI
+1 NAME Pavlos /Vlastos/
+1 SEX M
+1 BIRT
+2 DATE 1941
+2 PLAC Athens
+1 DEAT
+2 DATE 2018
+2 PLAC Volos
+0 @I19@ INDI
+1 NAME Thaleia /Karyda/
+1 SEX F
+1 BIRT
+2 DATE 1945
+2 PLAC Piraeus
+0 @I20@ INDI
+1 NAME Stamatis /Stafylas/
+1 SEX M
+1 BIRT
+2 DATE 1940
+2 PLAC Larissa
+1 DEAT
+2 DATE 2011
+2 PLAC Larissa
+0 @I21@ INDI
+1 NAME Nestoras /Galanis/
+1 SEX M
+1 BIRT
+2 DATE 1932
+2 PLAC Thessaloniki
+1 DEAT
+2 DATE 2004
+2 PLAC Thessaloniki
+0 @I22@ INDI
+1 NAME Myrto /Kazali/
+1 SEX F
+1 BIRT
+2 DATE 1944
+2 PLAC Volos
+0 @I23@ INDI
+1 NAME Iliana /Sarri/
+1 SEX F
+1 BIRT
+2 DATE 1950
+2 PLAC Athens
+0 @I24@ INDI
+1 NAME Orestis /Bakas/
+1 SEX M
+1 BIRT
+2 DATE 1942
+2 PLAC Piraeus
+1 DEAT
+2 DATE 2019
+2 PLAC Piraeus
+0 @I25@ INDI
+1 NAME Zoi /Tsampa/
+1 SEX F
+1 BIRT
+2 DATE 1943
+2 PLAC Larissa
+0 @I26@ INDI
+1 NAME Aris /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1962
+2 PLAC Athens
+0 @I27@ INDI
+1 NAME Fani /Karyda/
+1 SEX F
+1 BIRT
+2 DATE 1965
+2 PLAC Athens
+0 @I28@ INDI
+1 NAME Kimon /Galanis/
+1 SEX M
+1 BIRT
+2 DATE 1960
+2 PLAC Thessaloniki
+0 @I29@ INDI
+1 NAME Lydia /Vlastou/
+1 SEX F
+1 BIRT
+2 DATE 1968
+2 PLAC Volos
+0 @I30@ INDI
+1 NAME Timos /Vlastos/
+1 SEX M
+1 BIRT
+2 DATE 1971
+2 PLAC Volos
+0 @I31@ INDI
+1 NAME Nefeli /Karyda/
+1 SEX F
+1 BIRT
+2 DATE 1976
+2 PLAC Athens
+0 @I32@ INDI
+1 NAME Danai /Baka/
+1 SEX F
+1 BIRT
+2 DATE 1970
+2 PLAC Piraeus
+0 @I33@ INDI
+1 NAME Rodanthi /Stafyla/
+1 SEX F
+1 BIRT
+2 DATE 1966
+2 PLAC Larissa
+0 @I34@ INDI
+1 NAME Selini /Mavrogeni/
+1 SEX F
+1 BIRT
+2 DATE 1964
+2 PLAC Chania
+0 @I35@ INDI
+1 NAME Foivos /Drakos/
+1 SEX M
+1 BIRT
+2 DATE 1966
+2 PLAC Nafplio
+0 @I36@ INDI
+1 NAME Ianthi /Karyda/
+1 SEX F
+1 BIRT
+2 DATE 1993
+2 PLAC Athens
+0 @I37@ INDI
+1 NAME Leon /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1996
+2 PLAC Athens
+0 @I38@ INDI
+1 NAME Melina /Drakou/
+1 SEX F
+1 BIRT
+2 DATE 1997
+2 PLAC Athens
+0 @I39@ INDI
+1 NAME Lykourgos /Karydas/
+1 SEX M
+1 BIRT
+2 DATE ABT 1855
+2 PLAC Karydousa
+1 DEAT
+2 DATE 1921
+2 PLAC Karydousa
+0 @I40@ INDI
+1 NAME Evanthia /Sgourou/
+1 SEX F
+1 BIRT
+2 DATE ABT 1860
+2 PLAC Lefkochori
+1 DEAT
+2 DATE 1932
+2 PLAC Karydousa
+0 @I41@ INDI
+1 NAME Periklis /Karydas/
+1 SEX M
+1 BIRT
+2 DATE 1887
+2 PLAC Karydousa
+1 DEAT
+2 DATE 1949
+2 PLAC Patras
+0 @I42@ INDI
+1 NAME Ourania /Mylona/
+1 SEX F
+1 BIRT
+2 DATE 1891
+2 PLAC Patras
+1 DEAT
+2 DATE 1975
+2 PLAC Patras
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I5@
+1 CHIL @I7@
+1 MARR
+2 DATE 1907
+2 PLAC Karydousa
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I4@
+1 CHIL @I8@
+1 CHIL @I9@
+1 MARR
+2 DATE 1909
+2 PLAC Lefkochori
+0 @F3@ FAM
+1 HUSB @I5@
+1 WIFE @I8@
+1 CHIL @I14@
+1 CHIL @I15@
+1 MARR
+2 DATE 1932
+2 PLAC Karydousa
+0 @F4@ FAM
+1 HUSB @I5@
+1 WIFE @I10@
+1 CHIL @I16@
+1 MARR
+2 DATE 1945
+2 PLAC Athens
+1 NOTE Vasilis remarried after Kalliopi's death.
+0 @F5@ FAM
+1 HUSB @I11@
+1 WIFE @I6@
+1 CHIL @I17@
+1 CHIL @I18@
+1 MARR
+2 DATE 1936
+2 PLAC Patras
+0 @F6@ FAM
+1 HUSB @I7@
+1 WIFE @I12@
+1 CHIL @I19@
+1 MARR
+2 DATE 1943
+2 PLAC Piraeus
+0 @F7@ FAM
+1 HUSB @I9@
+1 WIFE @I13@
+1 CHIL @I20@
+1 MARR
+2 DATE 1938
+2 PLAC Lefkochori
+0 @F8@ FAM
+1 HUSB @I14@
+1 WIFE @I17@
+1 CHIL @I26@
+1 CHIL @I27@
+1 MARR
+2 DATE 1960
+2 PLAC Athens
+1 NOTE Dimos and Rea are second cousins: their grandfathers, Anastasios and Periklis, were brothers.
+0 @F9@ FAM
+1 HUSB @I21@
+1 WIFE @I15@
+1 CHIL @I28@
+1 MARR
+2 DATE 1958
+2 PLAC Thessaloniki
+0 @F10@ FAM
+1 HUSB @I18@
+1 WIFE @I22@
+1 CHIL @I29@
+1 CHIL @I30@
+1 MARR
+2 DATE 1966
+2 PLAC Volos
+0 @F11@ FAM
+1 HUSB @I16@
+1 WIFE @I23@
+1 CHIL @I31@
+1 MARR
+2 DATE 1974
+2 PLAC Athens
+0 @F12@ FAM
+1 HUSB @I24@
+1 WIFE @I19@
+1 CHIL @I32@
+1 MARR
+2 DATE 1968
+2 PLAC Piraeus
+0 @F13@ FAM
+1 HUSB @I20@
+1 WIFE @I25@
+1 CHIL @I33@
+1 MARR
+2 DATE 1964
+2 PLAC Larissa
+0 @F14@ FAM
+1 HUSB @I26@
+1 WIFE @I34@
+1 CHIL @I36@
+1 CHIL @I37@
+1 MARR
+2 DATE 1990
+2 PLAC Athens
+0 @F15@ FAM
+1 HUSB @I35@
+1 WIFE @I29@
+1 CHIL @I38@
+1 MARR
+2 DATE 1995
+2 PLAC Volos
+0 @F16@ FAM
+1 HUSB @I39@
+1 WIFE @I40@
+1 CHIL @I1@
+1 CHIL @I41@
+1 MARR
+2 DATE 1882
+2 PLAC Karydousa
+0 @F17@ FAM
+1 HUSB @I41@
+1 WIFE @I42@
+1 CHIL @I6@
+1 MARR
+2 DATE 1910
+2 PLAC Patras
+0 TRLR
