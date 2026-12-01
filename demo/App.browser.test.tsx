@@ -76,69 +76,82 @@ describe("the tree", () => {
 
   it("an unknown person in the hash opens the start person and corrects the hash", async () => {
     const screen = open("#person=I999&lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
   });
 
   it("clicking a parent moves there and back returns", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
-    await userEvent.click(screen.getByRole("link", { name: /^Βασίλης Καρύδας/ }));
-    await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
+    await drawn(screen, "Dimos Karydas");
+    await userEvent.click(screen.getByRole("link", { name: /^Vasilis Karydas/ }));
+    await expect.element(heading(screen, "Vasilis Karydas")).toBeVisible();
     expect(location.hash).toBe("#person=I5&compare=I37&lang=en");
     history.back();
-    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    await expect.element(heading(screen, "Dimos Karydas")).toBeVisible();
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
   });
 
   it("every person's link keeps compare and language", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     const link = screen.container.querySelector<HTMLAnchorElement>('a[data-person="I5"]')!;
     expect(link.href.endsWith("#person=I5&compare=I37&lang=en")).toBe(true);
   });
 
   it("the facts show birth and death with places", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     const facts = screen.container.querySelector("[data-focus] dl.ft-facts")!;
     const rows = [...facts.querySelectorAll(":scope > div")].map((row) => [
       row.querySelector("dt")?.textContent,
       row.querySelector("dd")?.textContent,
     ]);
     expect(rows).toEqual([
-      ["Born", "1933, Καρυδούσα"],
-      ["Died", "2015, Αθήνα"],
+      ["Born", "1933, Karydousa"],
+      ["Died", "2015, Athens"],
     ]);
   });
 });
 
 describe("the switches", () => {
-  it("switching the language keeps the person and switches the texts", async () => {
-    const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+  it("switching the language keeps the person and switches the texts and the names' letters", async () => {
+    const screen = open("#person=I5&compare=I37&lang=en");
+    await drawn(screen, "Vasilis Karydas");
     await expect.poll(() => captions(screen)).toContain("Parents");
-    expect(document.title).toBe("Δήμος Καρύδας · Family tree");
+    expect(document.title).toBe("Vasilis Karydas · Family tree");
     await userEvent.click(screen.getByRole("radio", { name: "Ελληνικά" }));
     await expect.poll(() => captions(screen)).toContain("Γονείς");
     expect(document.documentElement.lang).toBe("el");
-    expect(document.title).toBe("Δήμος Καρύδας · Οικογενειακό δέντρο");
-    expect(location.hash).toBe("#person=I14&compare=I37&lang=el");
-    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
+    expect(document.title).toBe("Βασίλης Καρύδας · Οικογενειακό δέντρο");
+    expect(location.hash).toBe("#person=I5&compare=I37&lang=el");
     await expect.element(screen.getByRole("heading", { level: 1, name: "Οικογενειακό δέντρο" })).toBeVisible();
     // The card's texts switch too, and the people's links keep the new language.
     const card = () => screen.container.querySelector<HTMLElement>("[data-focus]")!;
     await expect.poll(() => card().textContent).toContain("Γέννηση");
     expect(card().textContent).toContain("Συγγένεια με: Λέων Καρύδας");
-    expect(card().textContent).toContain("Παππούς");
-    expect(screen.container.querySelector('a[data-person="I5"]')!.getAttribute("href")).toBe(
-      "#person=I5&compare=I37&lang=el",
+    expect(card().textContent).toContain("Προπάππους");
+    expect(screen.container.querySelector('a[data-person="I14"]')!.getAttribute("href")).toBe(
+      "#person=I14&compare=I37&lang=el",
     );
+    // And back: the same person, in Latin letters again.
+    await userEvent.click(screen.getByRole("radio", { name: "English" }));
+    await expect.element(heading(screen, "Vasilis Karydas")).toBeVisible();
+    expect(location.hash).toBe("#person=I5&compare=I37&lang=en");
+  });
+
+  it("marks the names with the sample's language", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Dimos Karydas");
+    expect(heading(screen, "Dimos Karydas").element().closest("[lang]")!.getAttribute("lang")).toBe("en");
+    await userEvent.click(screen.getByRole("radio", { name: "Ελληνικά" }));
+    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    expect(heading(screen, "Δήμος Καρύδας").element().closest("[lang]")!.getAttribute("lang")).toBe("el");
   });
 
   it("the theme switch sets the tree's theme and remembers it", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
     const root = () => document.querySelector(".ft-root")!;
     await expect.poll(() => root().getAttribute("data-ft-theme")).toBe("dark");
@@ -146,7 +159,7 @@ describe("the switches", () => {
     expect(localStorage.getItem("family-tree-demo:theme")).toBe("dark");
     screen.unmount();
     const again = open("#lang=en");
-    await drawn(again, "Δήμος Καρύδας");
+    await drawn(again, "Dimos Karydas");
     await expect.element(again.getByRole("radio", { name: "Dark" })).toBeChecked();
     expect(root().getAttribute("data-ft-theme")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
@@ -154,10 +167,13 @@ describe("the switches", () => {
 });
 
 describe("the whole page", () => {
-  it.each(["en", "el"])("has no sideways scroll at 360px, in %s", async (lang) => {
+  it.each([
+    ["en", "Dimos Karydas"],
+    ["el", "Δήμος Καρύδας"],
+  ])("has no sideways scroll at 360px, in %s", async (lang, name) => {
     await page.viewport(360, 800);
     const screen = open(`#lang=${lang}`);
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, name);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
   });
 
@@ -171,7 +187,7 @@ describe("the whole page", () => {
     // The whole page in the window: axe leaves the contrast of anything outside it unchecked.
     await page.viewport(px, 4000);
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     expect(document.documentElement.dataset.theme).toBe(theme);
     expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
     expect(await violations()).toEqual([]);
@@ -205,7 +221,7 @@ describe("how two people are related", () => {
 
   it("a couple who are also cousins", async () => {
     const screen = open("#person=I17&compare=I14&lang=en");
-    await drawn(screen, "Ρέα Βλαστού");
+    await drawn(screen, "Rea Vlastou");
     await expect.poll(() => card(screen).textContent).toContain("Wife");
     expect(card(screen).textContent).toContain("Also: Second cousin");
     expect(card(screen).textContent).not.toMatch(/degree/i);
@@ -213,59 +229,59 @@ describe("how two people are related", () => {
 
   it("picking the compare person", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
-    await typeInto(screen, "Relationships to", "Βασίλης Καρύδας (1909)");
-    await expect.poll(() => card(screen).textContent).toContain("Relationship to Βασίλης Καρύδας");
+    await drawn(screen, "Dimos Karydas");
+    await typeInto(screen, "Relationships to", "Vasilis Karydas (1909)");
+    await expect.poll(() => card(screen).textContent).toContain("Relationship to Vasilis Karydas");
     expect(card(screen).textContent).toContain("Son");
     expect(location.hash).toBe("#person=I14&compare=I5&lang=en");
   });
 
   it("an unknown name in a picker says so", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await typeInto(screen, "Relationships to", "Κανείς");
     await expect.element(screen.getByRole("alert")).toHaveTextContent("Pick a name from the list.");
-    expect(heading(screen, "Δήμος Καρύδας").element()).toBeTruthy();
+    expect(heading(screen, "Dimos Karydas").element()).toBeTruthy();
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
   });
 
   it("a cleared picker shows its person again", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await typeInto(screen, "Person in the middle", "");
-    await expect.element(picker(screen, "Person in the middle")).toHaveValue("Δήμος Καρύδας (1933)");
+    await expect.element(picker(screen, "Person in the middle")).toHaveValue("Dimos Karydas (1933)");
     expect(screen.getByRole("alert").query()).toBeNull();
     // Only spaces, left with Tab, are nothing typed too.
     await userEvent.fill(picker(screen, "Person in the middle"), "   ");
     await userEvent.tab();
-    await expect.element(picker(screen, "Person in the middle")).toHaveValue("Δήμος Καρύδας (1933)");
+    await expect.element(picker(screen, "Person in the middle")).toHaveValue("Dimos Karydas (1933)");
     expect(screen.getByRole("alert").query()).toBeNull();
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
   });
 
   it("picking the person moves the tree", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
-    await typeInto(screen, "Person in the middle", "Λέων Καρύδας (1996)");
-    await expect.element(heading(screen, "Λέων Καρύδας")).toBeVisible();
+    await drawn(screen, "Dimos Karydas");
+    await typeInto(screen, "Person in the middle", "Leon Karydas (1996)");
+    await expect.element(heading(screen, "Leon Karydas")).toBeVisible();
     expect(location.hash).toBe("#person=I37&compare=I37&lang=en");
     await expect.poll(() => card(screen).textContent).toContain("Everyone is compared with this person.");
   });
 
   it("compare everyone with this person", async () => {
     const screen = open("#person=I5&lang=en");
-    await drawn(screen, "Βασίλης Καρύδας");
+    await drawn(screen, "Vasilis Karydas");
     await userEvent.click(screen.getByRole("button", { name: "Compare everyone with this person" }));
     expect(location.hash).toBe("#person=I5&compare=I5&lang=en");
-    await expect.element(picker(screen, "Relationships to")).toHaveValue("Βασίλης Καρύδας (1909)");
+    await expect.element(picker(screen, "Relationships to")).toHaveValue("Vasilis Karydas (1909)");
     expect(card(screen).querySelector("button")).toBeNull();
   });
 
   it("an unknown compare in the hash takes the start", async () => {
     const screen = open("#person=I5&compare=I999&lang=en");
-    await drawn(screen, "Βασίλης Καρύδας");
+    await drawn(screen, "Vasilis Karydas");
     expect(location.hash).toBe("#person=I5&compare=I37&lang=en");
-    await expect.element(picker(screen, "Relationships to")).toHaveValue("Λέων Καρύδας (1996)");
+    await expect.element(picker(screen, "Relationships to")).toHaveValue("Leon Karydas (1996)");
   });
 
   it("a long relation fits a 360px phone", async () => {
@@ -282,9 +298,9 @@ describe("how two people are related", () => {
 describe("going back", () => {
   it("keeps the language picked since", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
-    await userEvent.click(screen.getByRole("link", { name: /^Βασίλης Καρύδας/ }));
-    await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
+    await drawn(screen, "Dimos Karydas");
+    await userEvent.click(screen.getByRole("link", { name: /^Vasilis Karydas/ }));
+    await expect.element(heading(screen, "Vasilis Karydas")).toBeVisible();
     await userEvent.click(screen.getByRole("radio", { name: "Ελληνικά" }));
     expect(location.hash).toBe("#person=I5&compare=I37&lang=el");
     history.back();
@@ -296,17 +312,17 @@ describe("going back", () => {
 
   it("keeps the person compared with since", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
-    await userEvent.click(screen.getByRole("link", { name: /^Βασίλης Καρύδας/ }));
-    await expect.element(heading(screen, "Βασίλης Καρύδας")).toBeVisible();
+    await drawn(screen, "Dimos Karydas");
+    await userEvent.click(screen.getByRole("link", { name: /^Vasilis Karydas/ }));
+    await expect.element(heading(screen, "Vasilis Karydas")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Compare everyone with this person" }));
     expect(location.hash).toBe("#person=I5&compare=I5&lang=en");
     history.back();
-    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
-    await expect.poll(() => card(screen).textContent).toContain("Relationship to Βασίλης Καρύδας");
+    await expect.element(heading(screen, "Dimos Karydas")).toBeVisible();
+    await expect.poll(() => card(screen).textContent).toContain("Relationship to Vasilis Karydas");
     expect(card(screen).textContent).toContain("Son");
     expect(location.hash).toBe("#person=I14&compare=I5&lang=en");
-    await expect.element(picker(screen, "Relationships to")).toHaveValue("Βασίλης Καρύδας (1909)");
+    await expect.element(picker(screen, "Relationships to")).toHaveValue("Vasilis Karydas (1909)");
   });
 });
 
@@ -357,7 +373,7 @@ const ownSection = (screen: Screen) => screen.getByRole("region", { name: "Try y
 describe("your own file", () => {
   it("opens a visitor's file on its start person", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
     await drawn(screen, "Γιώργος Παπαδόπουλος");
     await expect.element(status(screen)).toHaveTextContent("Loaded papadopoulos.ged. No problems found.");
@@ -369,19 +385,19 @@ describe("your own file", () => {
 
   it("a file that reuses the sample's ids still opens on its start person", async () => {
     const screen = open("#person=I14&compare=I37&lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     // I14 is the grandchild here, not the start person.
     await upload(screen, gedFile(threeGenerations(["I1", "I2", "I3", "I4", "I14"])));
     await drawn(screen, "Γιώργος Παπαδόπουλος");
     expect(location.hash).toBe("#person=I3&compare=I1&lang=en");
     await userEvent.click(screen.getByRole("button", { name: "Back to the sample family" }));
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
   });
 
   it("a file with problems lists them", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     // A parent cycle, and a person with no NAME and no SEX.
     const text = ged(
       [
@@ -406,7 +422,7 @@ describe("your own file", () => {
 
   it("lists at most 20 problems, after a status that only sums them up", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     // A father and his son, and links to 25 children the file does not have: one problem each.
     const lines = ["0 HEAD", "1 CHAR UTF-8"];
     lines.push("0 @P1@ INDI", "1 NAME Νίκος /Παπαδόπουλος/", "1 SEX M");
@@ -432,7 +448,7 @@ describe("your own file", () => {
 
   it("a file that cannot be read keeps the family", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     const text = vi.spyOn(Blob.prototype, "text").mockRejectedValue(new Error("unreadable"));
     try {
       await upload(screen, gedFile("x", "broken.ged"));
@@ -440,7 +456,7 @@ describe("your own file", () => {
     } finally {
       text.mockRestore();
     }
-    await expect.element(heading(screen, "Δήμος Καρύδας")).toBeVisible();
+    await expect.element(heading(screen, "Dimos Karydas")).toBeVisible();
   });
 
   it("back to the sample", async () => {
@@ -457,19 +473,19 @@ describe("your own file", () => {
 
   it("back to the sample from the keyboard leaves the focus on the file input and says so", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
     await drawn(screen, "Γιώργος Παπαδόπουλος");
     (screen.getByRole("button", { name: "Back to the sample family" }).element() as HTMLButtonElement).focus();
     await userEvent.keyboard("{Enter}");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await expect.element(status(screen)).toHaveTextContent("The sample family is back.");
     expect(document.activeElement).toBe(screen.getByLabelText("GEDCOM file").element());
   });
 
   it("a sample link works after a file was open", async () => {
     const screen = open("#lang=en");
-    await drawn(screen, "Δήμος Καρύδας");
+    await drawn(screen, "Dimos Karydas");
     await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
     await drawn(screen, "Γιώργος Παπαδόπουλος");
     location.hash = "#person=I5&compare=I37";
@@ -482,7 +498,34 @@ describe("your own file", () => {
     const link = screen.getByRole("link", { name: "Download the sample file" }).element() as HTMLAnchorElement;
     expect(link.download).toBe("karydas.ged");
     const body = await (await fetch(link.href)).text();
-    expect(body).toContain("0 HEAD");
+    expect(body).toContain("1 NAME Dimos /Karydas/");
+  });
+
+  it("offers the Greek sample file in Greek", async () => {
+    const screen = open("#lang=el");
+    const link = screen.getByRole("link", { name: "Κατέβασε το αρχείο του δείγματος" }).element() as HTMLAnchorElement;
+    const body = await (await fetch(link.href)).text();
+    expect(body).toContain("1 NAME Δήμος /Καρύδας/");
+  });
+
+  it("a visitor's file stays on show when the language changes", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Dimos Karydas");
+    await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    await userEvent.click(screen.getByRole("radio", { name: "Ελληνικά" }));
+    await expect.poll(() => captions(screen)).toContain("Γονείς");
+    await expect.element(heading(screen, "Γιώργος Παπαδόπουλος")).toBeVisible();
+    expect(location.hash).toBe("#person=P3&compare=P1&lang=el");
+  });
+
+  it("the sample comes back in the page's language", async () => {
+    const screen = open("#lang=en");
+    await drawn(screen, "Dimos Karydas");
+    await upload(screen, gedFile(threeGenerations(["P1", "P2", "P3", "P4", "P5"])));
+    await drawn(screen, "Γιώργος Παπαδόπουλος");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the sample family" }));
+    await drawn(screen, "Dimos Karydas");
   });
 
   it("fits a 360px phone with the problems list open, in light and dark", async () => {
@@ -501,7 +544,7 @@ describe("your own file", () => {
     for (const theme of ["light", "dark"]) {
       localStorage.setItem("family-tree-demo:theme", theme);
       const screen = open("#lang=en");
-      await drawn(screen, "Δήμος Καρύδας");
+      await drawn(screen, "Dimos Karydas");
       await upload(screen, gedFile(text, "a-very-long-name-for-a-family-tree-file-papadopoulos-and-more.ged"));
       await expect.element(status(screen)).toHaveTextContent(/problems? found in the file/);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);

@@ -8,7 +8,10 @@ import { en as kinshipEn } from "@enikakis99/kinship/locales/en";
 import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FocusCard } from "./FocusCard";
 import { type DemoFamily, loadFamily, relationView } from "./family";
-import sample from "./family.ged?raw";
+import sampleEn from "./family.en.ged?raw";
+import sampleEnUrl from "./family.en.ged?url";
+import sampleEl from "./family.ged?raw";
+import sampleElUrl from "./family.ged?url";
 import { type Lang, parseHash, preferredLanguage, readTheme, serialiseHash, type Theme } from "./logic";
 import { OwnFile, type Status } from "./OwnFile";
 import { PersonPicker } from "./PersonPicker";
@@ -21,8 +24,9 @@ const TREE_TEXTS: Record<Lang, FamilyTreeLocale> = { el, en };
 const KINSHIP_TEXTS: Record<Lang, KinshipLocale> = { el: kinshipEl, en: kinshipEn };
 const THEME_KEY = "family-tree-demo:theme";
 
-/** The invented Karydas family, read once. */
-const SAMPLE = loadFamily(sample, null)!;
+/** The invented Karydas family, read once in each language: Greek letters in Greek, Latin in English. */
+const SAMPLES: Record<Lang, DemoFamily> = { el: loadFamily(sampleEl, null)!, en: loadFamily(sampleEn, null)! };
+const SAMPLE_URLS: Record<Lang, string> = { el: sampleElUrl, en: sampleEnUrl };
 
 /** What the page shows, as the address hash keeps it. */
 type View = { person: string; compare: string; lang: Lang };
@@ -88,18 +92,19 @@ function withGitHub(text: string): ReactNode {
  * light or dark.
  */
 export function App(): ReactElement {
-  // The family and a number that changes with it, which keys the tree's error boundary.
-  const [shown, setShown] = useState({ family: SAMPLE, key: 0 });
-  const { family } = shown;
+  // The family and a number that changes with it, which keys the tree's error boundary. While the
+  // sample is on show, it is the one in the page's language (the same people, the same ids).
+  const [shown, setShown] = useState({ family: SAMPLES.en, key: 0 });
   const [status, setStatus] = useState<Status | null>(null);
-  const [view, setView] = useState(() => viewOf(location.hash, family));
+  const [view, setView] = useState(() => viewOf(location.hash, shown.family));
   const [theme, setTheme] = useState(storedTheme);
   const { person, compare, lang } = view;
+  const family = shown.family.fileName === null ? SAMPLES[lang] : shown.family;
   const t = texts[lang];
   const name = family.names.get(person) ?? person;
-  // The sample's names are Greek: marked so, screen readers read them in Greek and browsers hyphenate
-  // them as Greek in either language. A visitor's file may be in any language.
-  const nameLang = family.fileName === null ? "el" : undefined;
+  // The sample's names are in the page's language, marked so for screen readers and hyphenation. A
+  // visitor's file may be in any language.
+  const nameLang = family.fileName === null ? lang : undefined;
 
   // The view on show, for the address reads below; kept after each render, never during one.
   const currentView = useRef(view);
@@ -209,11 +214,11 @@ export function App(): ReactElement {
     },
     [show],
   );
-  const backToSample = useCallback(() => show(SAMPLE, { kind: "sampleBack" }), [show]);
+  const backToSample = useCallback(() => show(SAMPLES[lang], { kind: "sampleBack" }), [show, lang]);
   // A file the tree cannot draw: the sample comes back and says so. Nothing from the file is logged.
   const cannotShow = useCallback(() => {
-    if (family.fileName !== null) show(SAMPLE, { kind: "cannotShow", name: family.fileName });
-  }, [family, show]);
+    if (family.fileName !== null) show(SAMPLES[lang], { kind: "cannotShow", name: family.fileName });
+  }, [family, show, lang]);
   const changeTheme = (next: Theme) => {
     storeTheme(next);
     setTheme(next);
@@ -279,7 +284,14 @@ export function App(): ReactElement {
           </TreeBoundary>
         </section>
         <div className="column">
-          <OwnFile texts={t} family={family} status={status} onFile={openFile} onBack={backToSample} />
+          <OwnFile
+            texts={t}
+            family={family}
+            sampleUrl={SAMPLE_URLS[lang]}
+            status={status}
+            onFile={openFile}
+            onBack={backToSample}
+          />
         </div>
       </main>
 

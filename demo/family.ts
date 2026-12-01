@@ -24,7 +24,7 @@ export type DemoFamily = {
   start: { person: string; compare: string };
 };
 
-/** Where the sample opens: Δήμος, compared with his great-grandson Λέων. */
+/** Where the sample opens: Dimos, compared with his great-grandson Leon. */
 const SAMPLE_START = { person: "I14", compare: "I37" };
 
 /**

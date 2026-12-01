@@ -38,7 +38,7 @@ it("brings the sample back, with the hash and a message, when a file cannot be d
         <App />
       </StrictMode>,
     );
-    await expect.element(screen.getByRole("heading", { level: 2, name: "Δήμος Καρύδας" })).toBeVisible();
+    await expect.element(screen.getByRole("heading", { level: 2, name: "Dimos Karydas" })).toBeVisible();
     const text = "0 HEAD\n0 @BOOM@ INDI\n1 NAME Νίκος /Παπαδόπουλος/\n1 SEX M\n0 TRLR";
     await userEvent.upload(
       screen.getByLabelText("GEDCOM file"),
@@ -47,9 +47,9 @@ it("brings the sample back, with the hash and a message, when a file cannot be d
     await expect
       .element(screen.getByRole("status"))
       .toHaveTextContent("papadopoulos.ged could not be shown, so the sample family is back.");
-    await expect.element(screen.getByRole("heading", { level: 2, name: "Δήμος Καρύδας" })).toBeVisible();
+    await expect.element(screen.getByRole("heading", { level: 2, name: "Dimos Karydas" })).toBeVisible();
     expect(location.hash).toBe("#person=I14&compare=I37&lang=en");
-    expect(document.title).toBe("Δήμος Καρύδας · Family tree");
+    expect(document.title).toBe("Dimos Karydas · Family tree");
     expect(screen.getByRole("button", { name: "Back to the sample family" }).query()).toBeNull();
   } finally {
     quiet.mockRestore();

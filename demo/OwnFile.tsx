@@ -1,6 +1,5 @@
 import { type ChangeEvent, type ReactElement, useRef } from "react";
 import type { DemoFamily } from "./family";
-import sampleUrl from "./family.ged?url";
 import type { DemoTexts } from "./texts";
 
 /** How many of a file's problems are listed; the rest are counted. */
@@ -15,13 +14,15 @@ type Props = {
   texts: DemoTexts;
   /** The family on show: a file's problems are listed while it is. */
   family: DemoFamily;
+  /** The sample's GEDCOM file, in the page's language. */
+  sampleUrl: string;
   status: Status | null;
   onFile: (file: File, input: HTMLInputElement) => void;
   onBack: () => void;
 };
 
 /** "Try your own tree": opening a GEDCOM file, its problems, and the way back to the sample. */
-export function OwnFile({ texts: t, family, status, onFile, onBack }: Props): ReactElement {
+export function OwnFile({ texts: t, family, sampleUrl, status, onFile, onBack }: Props): ReactElement {
   const input = useRef<HTMLInputElement>(null);
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
