@@ -5,6 +5,7 @@ import "../style.css";
 import { createDisplay } from "../display";
 import { createFamily, type FamilyInput } from "../family";
 import { el } from "../locales/el";
+import { en } from "../locales/en";
 import { input, person, type TestPerson, type TestUnion } from "../testing/fixtures";
 import { buildTree } from "./build";
 import { FamilyTree } from "./FamilyTree";
@@ -212,6 +213,33 @@ describe("the generation labels", () => {
   it("name the generations in the gutter at 1280px", async () => {
     const { element } = await drawn("nikos", 1280);
     await expect.poll(() => labels(element)).toEqual(expect.arrayContaining(["Γονείς", "Παππούδες", "Προπαππούδες"]));
+  });
+
+  it.each([
+    ["el", el],
+    ["en", en],
+  ])("keep their full form and clear of the tree's edge at 1280px (%s)", async (_, locale) => {
+    for (const focus of ["nikos", "giorgis"]) {
+      const screen = render(
+        <div style={{ width: "1280px", fontFamily: 'Arial, "Liberation Sans", sans-serif' }}>
+          <FamilyTree data={input} focus={focus} locale={locale} href={(id) => `#/${id}`} />
+        </div>,
+      );
+      const element = screen.container.querySelector<HTMLElement>(".ft-tree") as HTMLElement;
+      await expect.poll(() => element.querySelectorAll(".ft-labels span").length).toBeGreaterThan(0);
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const edge = element.getBoundingClientRect().left;
+      for (const row of element.querySelectorAll<HTMLElement>(".ft-labels > div")) {
+        const span = row.querySelector("span") as HTMLElement;
+        const n = Number(row.dataset.depth ?? 0);
+        const full = row.dataset.depth
+          ? locale.generationDown(n)
+          : [1, 2, 3, 4, 5].map((g) => locale.generationUp(g)).find((t) => t === span.textContent);
+        expect(span.textContent).toBe(full);
+        expect(span.getBoundingClientRect().left).toBeGreaterThanOrEqual(edge + 0.5 * rem - 0.5);
+      }
+      screen.unmount();
+    }
   });
 
   it("are the long form, the short form or empty at 360px, and fit their row", async () => {

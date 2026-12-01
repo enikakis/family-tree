@@ -908,10 +908,12 @@ a:hover .ft-avatar {
     --ft-gutter: 8rem;
     --ft-gutter-r: 8rem;
   }
-  /* Across the row, right-aligned next to the cards; long names wrap onto a second line (the
-     column fits the longest single word, "Grandchildren"). */
+  /* Across the row, right-aligned next to the cards, half a rem in from the tree's edge; long names
+     wrap onto a second line (the column fits the longest single word, "Grandchildren", or
+     «Προπαππούδες»). */
   .ft-labels > div {
-    width: 7.5rem;
+    left: 0.5rem;
+    width: 7rem;
     justify-content: flex-end;
   }
   .ft-labels > div::before {
@@ -924,6 +926,7 @@ a:hover .ft-avatar {
     line-height: 1.25;
     padding: 0;
     font-size: 0.75rem;
+    letter-spacing: 0.02em;
   }
   .ft-siblings {
     grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
