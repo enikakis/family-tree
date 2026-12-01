@@ -1,6 +1,6 @@
 {
   "name": "@enikakis99/family-tree",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One person's family as a tree you scroll, not pan: a React component that fits the width and works on phones and with screen readers.",
   "type": "module",
   "sideEffects": [

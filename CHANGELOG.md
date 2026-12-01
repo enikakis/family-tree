@@ -1,5 +1,11 @@
 # @enikakis99/family-tree
 
+## 0.1.1
+
+### Patch Changes
+
+- 0eb4ca5: Update the README's screenshot description: the demo now shows the sample family in Latin letters in English.
+
 ## 0.1.0
 
 ### Minor Changes
